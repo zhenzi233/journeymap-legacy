@@ -46,6 +46,12 @@ public final class StructureHistory
         }
     }
 
+    /**
+     * Upper bound of stored positions per kind. The nearest ones are the ones a player actually
+     * uses, so the oldest entry is dropped once the cap is hit.
+     */
+    public static final int MAX_PER_KIND = 64;
+
     private static final Map<String, List<Entry>> BY_KEY = new HashMap<String, List<Entry>>();
     private static boolean loaded;
     private static File file;
@@ -100,7 +106,21 @@ public final class StructureHistory
             BY_KEY.put(key, list);
         }
         list.add(entry);
-        append(entry);
+        while (list.size() > MAX_PER_KIND)
+        {
+            list.remove(0);
+        }
+        saveAll();
+    }
+
+    /**
+     * Forgets every recorded position of one kind (the panel exposes this as a button).
+     */
+    public static void clear(long seed, int dimension, String kindId)
+    {
+        ensureLoaded();
+        BY_KEY.remove(key(seed, dimension, kindId));
+        saveAll();
     }
 
     // ---------------------------------------------------------------- storage
@@ -197,15 +217,26 @@ public final class StructureHistory
         }
     }
 
-    private static void append(Entry entry)
+    /**
+     * Rewrites the whole log. Small enough (a few hundred lines at most) that keeping memory and
+     * file in sync this way beats tracking appends and removals separately.
+     */
+    private static void saveAll()
     {
         try
         {
-            FileWriter writer = new FileWriter(file(), true);
+            FileWriter writer = new FileWriter(file(), false);
             try
             {
-                writer.write(entry.seed + " " + entry.dimension + " " + entry.kindId + " "
-                        + entry.x + " " + entry.z + " " + entry.y + "\n");
+                writer.write("# seed dimension kind x z y\n");
+                for (List<Entry> list : BY_KEY.values())
+                {
+                    for (Entry entry : list)
+                    {
+                        writer.write(entry.seed + " " + entry.dimension + " " + entry.kindId + " "
+                                + entry.x + " " + entry.z + " " + entry.y + "\n");
+                    }
+                }
             }
             finally
             {

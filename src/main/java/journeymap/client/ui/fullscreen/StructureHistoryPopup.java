@@ -36,6 +36,10 @@ public class StructureHistoryPopup
     private boolean open;
     private int x, y, width, height;
     private String title = "";
+    private long seed;
+    private int dimension;
+    private String kindId;
+    private boolean clearArmed;
     private final List<String> rows = new ArrayList<String>();
     private final List<StructureHistory.Entry> entries = new ArrayList<StructureHistory.Entry>();
     private boolean permitted;
@@ -51,11 +55,15 @@ public class StructureHistoryPopup
     }
 
     public void open(int anchorX, int anchorY, int screenWidth, int screenHeight, String popupTitle,
-                     List<StructureHistory.Entry> found)
+                     List<StructureHistory.Entry> found, long seed, int dimension, String kindId)
     {
         rows.clear();
         entries.clear();
         title = popupTitle;
+        this.seed = seed;
+        this.dimension = dimension;
+        this.kindId = kindId;
+        this.clearArmed = false;
         permitted = CmdTeleportWaypoint.isPermitted(mc);
 
         int fromX = mc.thePlayer == null ? 0 : MathHelper.floor_double(mc.thePlayer.posX);
@@ -83,7 +91,7 @@ public class StructureHistoryPopup
         }
         width = Math.min(width, Math.max(160, screenWidth - 20));
 
-        height = (PAD * 2) + 12 + (ROW_HEIGHT * rows.size());
+        height = (PAD * 2) + 12 + (ROW_HEIGHT * (rows.size() + 1));
 
         this.x = anchorX;
         this.y = anchorY;
@@ -140,6 +148,28 @@ public class StructureHistoryPopup
                         permitted ? 0x55FF55 : 0x666666);
             }
         }
+
+        // footer: cap hint on the left, clear button on the right
+        int footerY = y + height - ROW_HEIGHT - (PAD / 2);
+        String limit = Constants.getString("jm.fullscreen.structures.limit", StructureHistory.MAX_PER_KIND);
+        fr.drawStringWithShadow(limit, x + PAD + 2, footerY + 5, 0x808080);
+
+        String clear = Constants.getString(clearArmed
+                ? "jm.fullscreen.structures.clear.confirm"
+                : "jm.fullscreen.structures.clear");
+        int clearWidth = fr.getStringWidth(clear);
+        int[] clearRect = clearRect(clearWidth);
+        DrawUtil.drawRectangle(clearRect[0], clearRect[1], clearRect[2], clearRect[3],
+                clearArmed ? 0x8B1A1A : 0x000000, 200);
+        DrawUtil.drawRectangle(clearRect[0], clearRect[1], clearRect[2], 1, 0xFFFFFF, 80);
+        fr.drawStringWithShadow(clear, clearRect[0] + 4, clearRect[1] + 2, clearArmed ? 0xFF8080 : 0xD0D0D0);
+    }
+
+    private int[] clearRect(int textWidth)
+    {
+        int footerY = y + height - ROW_HEIGHT - (PAD / 2);
+        int w = textWidth + 8;
+        return new int[]{ x + width - PAD - w, footerY + 1, w, 14 };
     }
 
     private int rowAt(int mouseX, int mouseY)
@@ -173,6 +203,26 @@ public class StructureHistoryPopup
         if (!inside)
         {
             close();
+            return true;
+        }
+
+        int[] clearRect = clearRect(fr.getStringWidth(Constants.getString(clearArmed
+                ? "jm.fullscreen.structures.clear.confirm"
+                : "jm.fullscreen.structures.clear")));
+        if (mouseButton == 0 && mouseX >= clearRect[0] && mouseX < clearRect[0] + clearRect[2]
+                && mouseY >= clearRect[1] && mouseY < clearRect[1] + clearRect[3])
+        {
+            if (!clearArmed)
+            {
+                clearArmed = true;
+                return true;
+            }
+
+            StructureHistory.clear(seed, dimension, kindId);
+            rows.clear();
+            entries.clear();
+            close();
+            StructureSearch.chat(mc, Constants.getString("jm.fullscreen.structures.cleared", title));
             return true;
         }
 

@@ -293,17 +293,20 @@ public class StructurePanel extends JmUI
 
     private void openHistory(StructureCatalog.Kind kind)
     {
-        List<StructureHistory.Entry> found = new ArrayList<StructureHistory.Entry>();
         Long seed = SeedStore.knownSeed(mc);
-        if (seed != null && mc.thePlayer != null)
+        long seedValue = seed == null ? 0L : seed.longValue();
+        int dimension = mc.thePlayer == null ? 0 : mc.thePlayer.dimension;
+
+        List<StructureHistory.Entry> found = new ArrayList<StructureHistory.Entry>();
+        if (seed != null)
         {
-            found = StructureHistory.entries(seed.longValue(), mc.thePlayer.dimension, kind.id);
+            found = StructureHistory.entries(seedValue, dimension, kind.id);
         }
 
         int[] chip = chipRect(kinds.indexOf(kind));
         int anchorX = chip == null ? (width - 220) / 2 : chip[0];
         int anchorY = chip == null ? headerHeight + 20 : chip[1] + chip[3] + 2;
-        historyPopup.open(anchorX, anchorY, width, height, kind.getName(), found);
+        historyPopup.open(anchorX, anchorY, width, height, kind.getName(), found, seedValue, dimension, kind.id);
     }
 
     @Override

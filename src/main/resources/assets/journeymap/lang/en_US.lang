@@ -542,3 +542,7 @@ jm.fullscreen.structures.locked=no perm
 jm.fullscreen.structures.more=and %s more
 jm.fullscreen.search.exhausted=No new %s left (all %s already found)
 jm.fullscreen.search.no_permission=No permission to teleport (/tp needs OP or cheats)
+jm.fullscreen.structures.clear=Clear
+jm.fullscreen.structures.clear.confirm=Clear?
+jm.fullscreen.structures.cleared=Cleared the %s history
+jm.fullscreen.structures.limit=limit %s

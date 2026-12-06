@@ -370,6 +370,22 @@ public final class StructureSearch
                 sites.add(new int[]{ position[0], position[1], 64 });
             }
         }
+        else if (kind.id.startsWith("ROGUELIKE_DUNGEON"))
+        {
+            List<int[]> found = RoguelikeFinder.find(seed, kind.id, fromX, fromZ, radiusChunks());
+            if (found == null)
+            {
+                chat(mc, Constants.getString("jm.fullscreen.search.biome_unavailable", kind.getName()));
+                return;
+            }
+            sites = new java.util.ArrayList<int[]>(found.size());
+            for (int[] position : found)
+            {
+                // The complex starts at the surface; the exact height needs terrain the client may
+                // not have, so the waypoint sits at a sea level guess.
+                sites.add(new int[]{ position[0], position[1], 64 });
+            }
+        }
         else
         {
             List<SpaceFinder.Site> space = SpaceFinder.search(seed, kind.id, target, fromX, fromZ, radiusChunks());
@@ -424,6 +440,11 @@ public final class StructureSearch
         chat(mc, Constants.getString(here
                 ? "jm.fullscreen.search.remote_note_here"
                 : "jm.fullscreen.search.remote_note_far", kind.getDimension()));
+
+        if (kind.id.startsWith("ROGUELIKE_DUNGEON"))
+        {
+            chat(mc, Constants.getString("jm.fullscreen.search.roguelike_note"));
+        }
     }
 
     /**

@@ -173,7 +173,7 @@ public final class StructureCatalog
         kinds.add(new Kind("TINKERS_NETHER_SLIME_ISLAND", "下界史莱姆空岛", "Nether slime island", 0xCC824E, null, "下界", "Nether", false));
         kinds.add(new Kind("AUTOMAGY_NETHER_SPIRE", "Automagy 下界尖塔", "Automagy Nether spire", 0xD7917E, null, "下界", "Nether", false));
         kinds.add(new Kind("AE2_METEORITE", "AE2 陨石", "AE2 meteorite", 0xADA49E, 0, "主世界", "Overworld", true));
-        kinds.add(new Kind("ROGUELIKE_DUNGEON", "Roguelike 地牢", "Roguelike dungeon", 0xCAA779, null, "主世界", "Overworld", false));
+        kinds.add(new Kind("ROGUELIKE_DUNGEON", "Roguelike 地牢", "Roguelike dungeon", 0xCAA779, 0, "主世界", "Overworld", true, false, true));
         kinds.add(new Kind("THAUMCRAFT_AURA_NODE", "灵气节点", "Aura node", 0x96D3E6, null, "主世界", "Overworld", false));
         kinds.add(new Kind("THAUMCRAFT_ELDRITCH_ALTAR", "邪术祭坛", "Eldritch altar", 0xB290D8, null, "主世界", "Overworld", false));
         kinds.add(new Kind("MARS_CAVERN", "火星洞穴", "Mars cavern", 0xDFA58A, null, "火星", "Mars", false));
@@ -203,14 +203,14 @@ public final class StructureCatalog
         kinds.add(new Kind("TWILIGHT_TROLL_LAIR", "巨魔洞窟", "Troll Lair", 0xB8C785, 7, "暮色森林", "Twilight Forest", true, false, true));
         kinds.add(new Kind("TWILIGHT_FINAL_CASTLE", "最终城堡", "Final Castle", 0xB8C785, 7, "暮色森林", "Twilight Forest", true, false, true));
         kinds.add(new Kind("TWILIGHT_MUSHROOM_TOWER", "蘑菇塔", "Mushroom Tower", 0xB8C785, 7, "暮色森林", "Twilight Forest", true, false, true));
-        kinds.add(new Kind("ROGUELIKE_DUNGEON_DESERT", "Roguelike 地牢－沙漠", "Roguelike dungeon — Desert", 0xCAA779, null, "主世界", "Overworld", false));
-        kinds.add(new Kind("ROGUELIKE_DUNGEON_FOREST", "Roguelike 地牢－森林", "Roguelike dungeon — Forest", 0xCAA779, null, "主世界", "Overworld", false));
-        kinds.add(new Kind("ROGUELIKE_DUNGEON_ICE", "Roguelike 地牢－冰原", "Roguelike dungeon — Ice", 0xCAA779, null, "主世界", "Overworld", false));
-        kinds.add(new Kind("ROGUELIKE_DUNGEON_JUNGLE", "Roguelike 地牢－丛林", "Roguelike dungeon — Jungle", 0xCAA779, null, "主世界", "Overworld", false));
-        kinds.add(new Kind("ROGUELIKE_DUNGEON_MESA", "Roguelike 地牢－恶地", "Roguelike dungeon — Mesa", 0xCAA779, null, "主世界", "Overworld", false));
-        kinds.add(new Kind("ROGUELIKE_DUNGEON_MOUNTAIN", "Roguelike 地牢－山地", "Roguelike dungeon — Mountain", 0xCAA779, null, "主世界", "Overworld", false));
-        kinds.add(new Kind("ROGUELIKE_DUNGEON_PLAINS", "Roguelike 地牢－平原", "Roguelike dungeon — Plains", 0xCAA779, null, "主世界", "Overworld", false));
-        kinds.add(new Kind("ROGUELIKE_DUNGEON_SWAMP", "Roguelike 地牢－沼泽", "Roguelike dungeon — Swamp", 0xCAA779, null, "主世界", "Overworld", false));
+        kinds.add(new Kind("ROGUELIKE_DUNGEON_DESERT", "Roguelike 地牢－沙漠", "Roguelike dungeon — Desert", 0xCAA779, 0, "主世界", "Overworld", true, false, true));
+        kinds.add(new Kind("ROGUELIKE_DUNGEON_FOREST", "Roguelike 地牢－森林", "Roguelike dungeon — Forest", 0xCAA779, 0, "主世界", "Overworld", true, false, true));
+        kinds.add(new Kind("ROGUELIKE_DUNGEON_ICE", "Roguelike 地牢－冰原", "Roguelike dungeon — Ice", 0xCAA779, 0, "主世界", "Overworld", true, false, true));
+        kinds.add(new Kind("ROGUELIKE_DUNGEON_JUNGLE", "Roguelike 地牢－丛林", "Roguelike dungeon — Jungle", 0xCAA779, 0, "主世界", "Overworld", true, false, true));
+        kinds.add(new Kind("ROGUELIKE_DUNGEON_MESA", "Roguelike 地牢－恶地", "Roguelike dungeon — Mesa", 0xCAA779, 0, "主世界", "Overworld", true, false, true));
+        kinds.add(new Kind("ROGUELIKE_DUNGEON_MOUNTAIN", "Roguelike 地牢－山地", "Roguelike dungeon — Mountain", 0xCAA779, 0, "主世界", "Overworld", true, false, true));
+        kinds.add(new Kind("ROGUELIKE_DUNGEON_PLAINS", "Roguelike 地牢－平原", "Roguelike dungeon — Plains", 0xCAA779, 0, "主世界", "Overworld", true, false, true));
+        kinds.add(new Kind("ROGUELIKE_DUNGEON_SWAMP", "Roguelike 地牢－沼泽", "Roguelike dungeon — Swamp", 0xCAA779, 0, "主世界", "Overworld", true, false, true));
 
         // supported kinds first, catalog order otherwise
         Collections.sort(kinds, new Comparator<Kind>()

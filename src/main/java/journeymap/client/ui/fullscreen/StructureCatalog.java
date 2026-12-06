@@ -85,7 +85,7 @@ public final class StructureCatalog
         kinds.add(new Kind("END_SCHEELITE_ASTEROID", "白钨矿小行星", "Scheelite asteroid", 0xD7A32D, null, false));
         kinds.add(new Kind("END_PLATINUM_ASTEROID", "铂小行星", "Platinum asteroid", 0xDEDB9E, null, false));
         kinds.add(new Kind("STRONGHOLD", "要塞", "Stronghold", 0xD8D3AD, 0, true));
-        kinds.add(new Kind("MINESHAFT", "废弃矿井", "Mineshaft", 0xC8996C, 0, false));
+        kinds.add(new Kind("MINESHAFT", "废弃矿井", "Mineshaft", 0xC8996C, 0, true));
         kinds.add(new Kind("MOON_DUNGEON", "月球地牢", "Moon dungeon", 0xE5C88D, null, false));
         kinds.add(new Kind("MOON_VILLAGE", "月球村庄", "Moon village", 0xA3D89E, null, false));
         kinds.add(new Kind("VILLAGE", "村庄候选", "Village candidate", 0xD9B773, 0, false));

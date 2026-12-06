@@ -23,6 +23,10 @@ import journeymap.client.Constants;
  * Adding support for a kind is a two step change: flip its supported flag here, then handle
  * its id in {@link StructureSearch#searchWithSeed}.
  * <p>
+ * The nether fortress rule below (vanilla MapGenNetherBridge) does not reproduce the fortresses this
+ * pack actually generates: DIM-1/data/Fortress.dat holds six real ones and none of them comes out of
+ * the vanilla grid, so it is disabled until the real generator is found.
+ * <p>
  * The three vanilla temples stay disabled on purpose: {@code MapGenScatteredFeature} compares the
  * biome by identity against BiomeGenBase.desert/jungle/swampland, RWG2 registers its own biome
  * objects, and the test world has never written a Temple.dat - they simply do not generate here.
@@ -116,7 +120,7 @@ public final class StructureCatalog
         kinds.add(new Kind("ASTEROID_BASE_HUMAN", "人类基地（兼容候选）", "Human base (logical start)", 0x8EAAA9, null, "小行星带", "Asteroid belt", false));
         kinds.add(new Kind("ASTEROID_BASE_MECHANICAL", "机械基地（兼容候选）", "Mechanical base (logical start)", 0xBBBBBB, null, "小行星带", "Asteroid belt", false));
         kinds.add(new Kind("ASTEROID_BASE_BIRD", "鸟类基地（兼容候选）", "Bird base (logical start)", 0xA3A08C, null, "小行星带", "Asteroid belt", false));
-        kinds.add(new Kind("NETHER_FORTRESS", "下界要塞", "Nether fortress", 0xA76D65, -1, "下界", "Nether", true));
+        kinds.add(new Kind("NETHER_FORTRESS", "下界要塞", "Nether fortress", 0xA76D65, -1, "下界", "Nether", false));
         kinds.add(new Kind("DESERT_PYRAMID", "沙漠神殿", "Desert pyramid", 0xE2C173, 0, "主世界", "Overworld", false));
         kinds.add(new Kind("JUNGLE_TEMPLE", "丛林神庙", "Jungle temple", 0x63A55F, 0, "主世界", "Overworld", false));
         kinds.add(new Kind("WITCH_HUT", "女巫小屋", "Witch hut", 0x7C5C93, 0, "主世界", "Overworld", false));

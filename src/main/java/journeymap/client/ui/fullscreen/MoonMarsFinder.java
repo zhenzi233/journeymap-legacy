@@ -36,7 +36,7 @@ public final class MoonMarsFinder
     {
     }
 
-    /** @return candidates nearest first, empty when the kind is not one of ours */
+    /** @return {x, z, y} triples, nearest first, empty when the kind is not one of ours */
     public static List<int[]> find(long seed, String kindId, int fromX, int fromZ, int radiusChunks)
     {
         List<int[]> sites;
@@ -77,7 +77,7 @@ public final class MoonMarsFinder
                 int baseZ = (az / 32) * 32;
                 if (chunkX == baseX + random.nextInt(24) && chunkZ == baseZ + random.nextInt(24))
                 {
-                    sites.add(new int[]{ chunkX * 16 + 8, 64, chunkZ * 16 + 8 });
+                    sites.add(new int[]{ chunkX * 16 + 8, chunkZ * 16 + 8, 64 });
                 }
             }
         }
@@ -109,7 +109,7 @@ public final class MoonMarsFinder
                 }
                 int x = chunkX * 16 + random.nextInt(16);
                 int z = chunkZ * 16 + random.nextInt(16);
-                sites.add(new int[]{ x, MARS_CAVERN_Y, z });
+                sites.add(new int[]{ x, z, MARS_CAVERN_Y });
             }
         }
 
@@ -131,7 +131,7 @@ public final class MoonMarsFinder
     private static long distance(int[] site, int fromX, int fromZ)
     {
         long dx = site[0] - fromX;
-        long dz = site[2] - fromZ;
+        long dz = site[1] - fromZ;
         return dx * dx + dz * dz;
     }
 }

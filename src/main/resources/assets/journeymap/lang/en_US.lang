@@ -543,6 +543,7 @@ jm.fullscreen.structures.more=and %s more
 jm.fullscreen.search.exhausted=No new %s within the radius (%s recorded)
 jm.fullscreen.search.biome_unavailable=%s needs RWG2 biome sampling, which is unavailable right now
 jm.fullscreen.search.no_deep_ocean=No deep ocean biome exists here, so %s never generates
+jm.fullscreen.search.approximate=Note: this world places nether fortresses slightly off the vanilla rule; look around, or search again
 jm.fullscreen.search.no_permission=No permission to teleport (/tp needs OP or cheats)
 jm.fullscreen.structures.clear=Clear
 jm.fullscreen.structures.clear.confirm=Clear?

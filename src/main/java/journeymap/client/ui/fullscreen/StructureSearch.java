@@ -248,6 +248,11 @@ public final class StructureSearch
         StructureHistory.add(seed, dimension, kind.id, blockX, y, blockZ);
 
         chat(mc, Constants.getString("jm.fullscreen.search.result", kind.getName(), blockX, blockZ, distance));
+
+        if ("NETHER_FORTRESS".equals(kind.id))
+        {
+            chat(mc, Constants.getString("jm.fullscreen.search.approximate"));
+        }
     }
 
     private static boolean isKnown(long seed, int dimension, String kindId, int blockX, int blockZ)

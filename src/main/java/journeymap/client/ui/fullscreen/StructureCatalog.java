@@ -134,7 +134,8 @@ public final class StructureCatalog
     {
         List<Kind> kinds = new ArrayList<Kind>(80);
 
-        kinds.add(new Kind("WORLD_SPAWN", "世界出生点", "World spawn", 0xEDDA6B, null, "主世界", "Overworld", false));
+        // WORLD_SPAWN is gone on purpose: the spawn point is a server side value the client can only
+        // read, never derive from the seed, so it does not belong in a prediction catalogue.
         kinds.add(new Kind("DEEP_DARK_DUNGEON", "深暗之域地牢", "Deep Dark dungeon", 0x9B91B1, null, "深暗之域", "Deep Dark", false));
         kinds.add(new Kind("ANUBIS_ROBOT_VILLAGE", "机器人村庄", "Robot village", 0xD8B582, 92, "阿努比斯", "Anubis", true, false, true));
         kinds.add(new Kind("HORUS_OBSIDIAN_PYRAMID", "黑曜石金字塔", "Obsidian pyramid", 0xB894CE, 93, "荷鲁斯", "Horus", true, false, true));
@@ -155,9 +156,12 @@ public final class StructureCatalog
         kinds.add(new Kind("VILLAGE", "村庄", "Village", 0xD9B773, 0, "主世界", "Overworld", true));
         kinds.add(new Kind("VANILLA_SPAWNER_DUNGEON", "刷怪笼候选", "Spawner dungeon candidate", 0xA5A5A5, 0, "主世界", "Overworld", false));
         kinds.add(new Kind("HOLLOW_ASTEROID", "空心小行星", "Hollow asteroid", 0x7CAA69, null, "小行星带", "Asteroid belt", false));
-        kinds.add(new Kind("ASTEROID_BASE_HUMAN", "人类基地（兼容候选）", "Human base (logical start)", 0x8EAAA9, null, "小行星带", "Asteroid belt", false));
-        kinds.add(new Kind("ASTEROID_BASE_MECHANICAL", "机械基地（兼容候选）", "Mechanical base (logical start)", 0xBBBBBB, null, "小行星带", "Asteroid belt", false));
-        kinds.add(new Kind("ASTEROID_BASE_BIRD", "鸟类基地（兼容候选）", "Bird base (logical start)", 0xA3A08C, null, "小行星带", "Asteroid belt", false));
+        kinds.add(new Kind("ASTEROID_BASE_HUMAN", "人类基地（GC4 兼容）", "Human base (GC4 logical start)", 0x8EAAA9, null, "小行星带", "Asteroid belt", false, true, false,
+                "jm.fullscreen.structures.absent_note_gc4_base"));
+        kinds.add(new Kind("ASTEROID_BASE_MECHANICAL", "机械基地（GC4 兼容）", "Mechanical base (GC4 logical start)", 0xBBBBBB, null, "小行星带", "Asteroid belt", false, true, false,
+                "jm.fullscreen.structures.absent_note_gc4_base"));
+        kinds.add(new Kind("ASTEROID_BASE_BIRD", "鸟类基地（GC4 兼容）", "Bird base (GC4 logical start)", 0xA3A08C, null, "小行星带", "Asteroid belt", false, true, false,
+                "jm.fullscreen.structures.absent_note_gc4_base"));
         kinds.add(new Kind("NETHER_FORTRESS", "下界要塞", "Nether fortress", 0xA76D65, -1, "下界", "Nether", true));
         kinds.add(new Kind("DESERT_PYRAMID", "沙漠神殿", "Desert pyramid", 0xE2C173, 0, "主世界", "Overworld", false, true));
         kinds.add(new Kind("JUNGLE_TEMPLE", "丛林神庙", "Jungle temple", 0x63A55F, 0, "主世界", "Overworld", false, true));
@@ -174,7 +178,8 @@ public final class StructureCatalog
         kinds.add(new Kind("RWG2_UNLIT_TWILIGHT_PORTAL", "未激活暮色传送池", "Unlit Twilight portal pool", 0xF1D055, 0, "主世界", "Overworld", true));
         kinds.add(new Kind("RWG2_TWILIGHT_PORTAL", "天然暮色传送门", "Natural Twilight portal", 0x7ACB9E, 0, "主世界", "Overworld", true));
         kinds.add(new Kind("TINKERS_SLIME_ISLAND", "史莱姆空岛", "Slime island", 0x74CAD3, null, "主世界", "Overworld", false));
-        kinds.add(new Kind("TINKERS_NETHER_SLIME_ISLAND", "下界史莱姆空岛", "Nether slime island", 0xCC824E, null, "下界", "Nether", false));
+        kinds.add(new Kind("TINKERS_NETHER_SLIME_ISLAND", "下界史莱姆空岛", "Nether slime island", 0xCC824E, null, "下界", "Nether", false, true, false,
+                "jm.fullscreen.structures.absent_note_dim_whitelist"));
         kinds.add(new Kind("AUTOMAGY_NETHER_SPIRE", "Automagy 下界尖塔", "Automagy Nether spire", 0xD7917E, null, "下界", "Nether", false));
         kinds.add(new Kind("AE2_METEORITE", "AE2 陨石", "AE2 meteorite", 0xADA49E, 0, "主世界", "Overworld", true));
         kinds.add(new Kind("ROGUELIKE_DUNGEON", "Roguelike 地牢", "Roguelike dungeon", 0xCAA779, 0, "主世界", "Overworld", true, false, true));

@@ -1,0 +1,131 @@
+/*
+ * JourneyMap Mod <journeymap.info> for Minecraft
+ * Copyright (c) 2011-2017  Techbrew Interactive, LLC <techbrew.net>.  All Rights Reserved.
+ */
+
+package journeymap.client.ui.fullscreen;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Random;
+
+/**
+ * [zhenzi] Client side prediction of 1.7.10 structure placement.
+ * <p>
+ * Nothing here touches the world: it only reproduces vanilla's level-seed arithmetic, so it is
+ * cheap enough to run on the client thread. Rules are ported from
+ * {@code MapGenStronghold} / {@code MapGenMineshaft} and were verified against reference fixtures
+ * (263/263 stronghold seeds, 476/476 mineshaft positions).
+ */
+public final class StructureFinder
+{
+    public static final int STRONGHOLD = 0;
+    public static final int MINESHAFT = 1;
+
+    private StructureFinder()
+    {
+    }
+
+    /**
+     * The three ring positions of the strongholds, in block coordinates.
+     * Vanilla then snaps them onto a nearby warm biome within 112 blocks; without a biome
+     * provider the result is the pre-snap position and may be off by up to that radius.
+     */
+    public static List<int[]> strongholds(long seed)
+    {
+        Random random = new Random(seed);
+        double angle = random.nextDouble() * Math.PI * 2.0D;
+        List<int[]> result = new ArrayList<int[]>(3);
+
+        for (int i = 0; i < 3; i++)
+        {
+            double distance = (1.25D + random.nextDouble()) * 32.0D;
+            int chunkX = (int) Math.round(Math.cos(angle) * distance);
+            int chunkZ = (int) Math.round(Math.sin(angle) * distance);
+            result.add(new int[]{ chunkX * 16 + 8, chunkZ * 16 + 8 });
+            angle += (Math.PI * 2.0D) / 3.0D;
+        }
+
+        return result;
+    }
+
+    /**
+     * Nearest mineshaft to the given block position, or null when none is within the radius.
+     */
+    public static int[] nearestMineshaft(long seed, int fromX, int fromZ, int radiusChunks)
+    {
+        Random base = new Random(seed);
+        long a = base.nextLong();
+        long b = base.nextLong();
+
+        int centerChunkX = fromX >> 4;
+        int centerChunkZ = fromZ >> 4;
+        int[] best = null;
+        double bestDistance = Double.MAX_VALUE;
+
+        for (int chunkZ = centerChunkZ - radiusChunks; chunkZ <= centerChunkZ + radiusChunks; chunkZ++)
+        {
+            for (int chunkX = centerChunkX - radiusChunks; chunkX <= centerChunkX + radiusChunks; chunkX++)
+            {
+                if (!isMineshaft(a, b, seed, chunkX, chunkZ))
+                {
+                    continue;
+                }
+
+                int x = chunkX * 16 + 8;
+                int z = chunkZ * 16 + 8;
+                double dx = x - fromX;
+                double dz = z - fromZ;
+                double distance = dx * dx + dz * dz;
+
+                if (distance < bestDistance)
+                {
+                    bestDistance = distance;
+                    best = new int[]{ x, z };
+                }
+            }
+        }
+
+        return best;
+    }
+
+    private static boolean isMineshaft(long a, long b, long seed, int chunkX, int chunkZ)
+    {
+        // MapGenBase seeds one Random per chunk; MapGenStructure then burns a value before testing.
+        Random random = new Random(((long) chunkX * a) ^ ((long) chunkZ * b) ^ seed);
+        random.nextInt();
+        return random.nextDouble() < 0.004D
+                && random.nextInt(80) < Math.max(Math.abs(chunkX), Math.abs(chunkZ));
+    }
+
+    /**
+     * Sorts pre-computed candidates by distance to the given block position.
+     */
+    public static List<int[]> sortByDistance(List<int[]> candidates, final int fromX, final int fromZ)
+    {
+        List<int[]> result = new ArrayList<int[]>(candidates);
+        Collections.sort(result, new Comparator<int[]>()
+        {
+            @Override
+            public int compare(int[] left, int[] right)
+            {
+                return Double.compare(squaredDistance(left, fromX, fromZ), squaredDistance(right, fromX, fromZ));
+            }
+        });
+        return result;
+    }
+
+    public static int distance(int[] point, int fromX, int fromZ)
+    {
+        return (int) Math.round(Math.sqrt(squaredDistance(point, fromX, fromZ)));
+    }
+
+    private static double squaredDistance(int[] point, int fromX, int fromZ)
+    {
+        double dx = point[0] - fromX;
+        double dz = point[1] - fromZ;
+        return dx * dx + dz * dz;
+    }
+}

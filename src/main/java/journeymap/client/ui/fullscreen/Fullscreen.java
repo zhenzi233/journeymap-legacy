@@ -41,6 +41,7 @@ import journeymap.client.ui.theme.Theme;
 import journeymap.client.ui.theme.ThemeButton;
 import journeymap.client.ui.theme.ThemeToggle;
 import journeymap.client.ui.theme.ThemeToolbar;
+import journeymap.client.waypoint.WaypointStore;
 import journeymap.common.Journeymap;
 import journeymap.common.version.VersionCheck;
 import net.minecraft.client.Minecraft;
@@ -50,6 +51,7 @@ import net.minecraft.client.settings.KeyBinding;
 import net.minecraft.world.chunk.Chunk;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.ChatComponentText;
 import net.minecraft.util.MathHelper;
 import org.apache.logging.log4j.Level;
 import org.apache.logging.log4j.Logger;
@@ -57,6 +59,7 @@ import org.lwjgl.input.Keyboard;
 import org.lwjgl.input.Mouse;
 
 import java.awt.geom.Point2D;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
@@ -108,28 +111,7 @@ public class Fullscreen extends JmUI
         boolean showCaves = state.isCaveMappingAllowed() && fullMapProperties.showCaves.get();
         gridRenderer.setContext(state.getWorldDir(), state.getMapType(showCaves));
         gridRenderer.setZoom(fullMapProperties.zoomLevel.get());
-        contextMenu = new ContextMenu(new ContextMenu.Listener()
-        {
-            @Override
-            public void onTeleport(int blockX, int blockY, int blockZ)
-            {
-                if (mc.thePlayer == null)
-                {
-                    return;
-                }
-                // [zhenzi] teleport through the vanilla command so this also works on a server
-                mc.thePlayer.sendChatMessage("/tp " + mc.thePlayer.getCommandSenderName() + " "
-                        + blockX + " " + blockY + " " + blockZ);
-                mc.displayGuiScreen(null);
-            }
-
-            @Override
-            public void onCreateWaypoint(int blockX, int blockY, int blockZ, int dimension)
-            {
-                Waypoint waypoint = Waypoint.at(blockX, blockY, blockZ, Waypoint.Type.Normal, dimension);
-                UIManager.getInstance().openWaypointEditor(waypoint, true, new Fullscreen());
-            }
-        });
+        contextMenu = new ContextMenu();
     }
 
     public static synchronized MapState state()
@@ -747,9 +729,204 @@ public class Fullscreen extends JmUI
      */
     private void openContextMenu(int mouseX, int mouseY, BlockCoordIntPair blockCoord)
     {
-        int dimension = mc.thePlayer == null ? 0 : mc.thePlayer.dimension;
-        int y = getSurfaceY(blockCoord.x, blockCoord.z);
-        contextMenu.open(mouseX, mouseY, blockCoord.x, y, blockCoord.z, dimension, width, height);
+        final int dimension = mc.thePlayer == null ? 0 : mc.thePlayer.dimension;
+        final int blockX = blockCoord.x;
+        final int blockZ = blockCoord.z;
+        final int blockY = getSurfaceY(blockX, blockZ);
+
+        List<ContextMenu.MenuAction> entries = new ArrayList<ContextMenu.MenuAction>();
+
+        entries.add(new SimpleMenuAction(Constants.getString("jm.fullscreen.context.teleport"), new Runnable()
+        {
+            @Override
+            public void run()
+            {
+                teleportPlayer(blockX, blockY, blockZ);
+            }
+        }));
+
+        entries.add(new SimpleMenuAction(Constants.getString("jm.fullscreen.context.waypoint"), new Runnable()
+        {
+            @Override
+            public void run()
+            {
+                Waypoint waypoint = Waypoint.at(blockX, blockY, blockZ, Waypoint.Type.Normal, dimension);
+                UIManager.getInstance().openWaypointEditor(waypoint, true, new Fullscreen());
+            }
+        }));
+
+        entries.add(new SimpleMenuAction(Constants.getString("jm.fullscreen.context.find_stronghold"), new Runnable()
+        {
+            @Override
+            public void run()
+            {
+                findStructure(StructureFinder.STRONGHOLD);
+            }
+        }));
+
+        entries.add(new SimpleMenuAction(Constants.getString("jm.fullscreen.context.find_mineshaft"), new Runnable()
+        {
+            @Override
+            public void run()
+            {
+                findStructure(StructureFinder.MINESHAFT);
+            }
+        }));
+
+        contextMenu.open(mouseX, mouseY, width, height, entries);
+    }
+
+    /**
+     * [zhenzi] Small adapter so the menu can be filled with plain labels + runnables.
+     */
+    private static class SimpleMenuAction implements ContextMenu.MenuAction
+    {
+        private final String label;
+        private final Runnable runnable;
+
+        private SimpleMenuAction(String label, Runnable runnable)
+        {
+            this.label = label;
+            this.runnable = runnable;
+        }
+
+        @Override
+        public String getLabel()
+        {
+            return label;
+        }
+
+        @Override
+        public void run()
+        {
+            runnable.run();
+        }
+    }
+
+    private void teleportPlayer(int blockX, int blockY, int blockZ)
+    {
+        if (mc.thePlayer == null)
+        {
+            return;
+        }
+        // [zhenzi] teleport through the vanilla command so this also works on a server
+        mc.thePlayer.sendChatMessage("/tp " + mc.thePlayer.getCommandSenderName() + " "
+                + blockX + " " + blockY + " " + blockZ);
+        mc.displayGuiScreen(null);
+    }
+
+    /**
+     * [zhenzi] Resolves the seed (single player directly, otherwise through an OP /seed) and then
+     * runs the structure search. Villages and temples are deliberately not offered: their
+     * placement depends on the biome provider, which the client can not evaluate.
+     */
+    private void findStructure(final int kind)
+    {
+        if (mc.thePlayer == null)
+        {
+            return;
+        }
+        if (mc.thePlayer.dimension != 0)
+        {
+            chatMessage(Constants.getString("jm.fullscreen.search.overworld_only"));
+            return;
+        }
+
+        final Long seed = SeedStore.knownSeed(mc);
+        if (seed != null)
+        {
+            runStructureSearch(seed, kind);
+            return;
+        }
+
+        chatMessage(Constants.getString("jm.fullscreen.search.requesting_seed"));
+        SeedStore.requestSeed(mc, new Runnable()
+        {
+            @Override
+            public void run()
+            {
+                Long resolved = SeedStore.knownSeed(mc);
+                if (resolved == null)
+                {
+                    chatMessage(Constants.getString("jm.fullscreen.search.no_seed"));
+                    return;
+                }
+                runStructureSearch(resolved, kind);
+            }
+        }, new Runnable()
+        {
+            @Override
+            public void run()
+            {
+                chatMessage(Constants.getString("jm.fullscreen.search.no_seed"));
+            }
+        });
+    }
+
+    private void runStructureSearch(long seed, int kind)
+    {
+        int fromX = MathHelper.floor_double(mc.thePlayer.posX);
+        int fromZ = MathHelper.floor_double(mc.thePlayer.posZ);
+
+        if (kind == StructureFinder.STRONGHOLD)
+        {
+            List<int[]> candidates = StructureFinder.sortByDistance(StructureFinder.strongholds(seed), fromX, fromZ);
+            int[] best = candidates.get(0);
+            reportStructure("jm.fullscreen.search.stronghold", best[0], best[1]);
+            return;
+        }
+
+        int[] mineshaft = StructureFinder.nearestMineshaft(seed, fromX, fromZ, 200);
+        if (mineshaft == null)
+        {
+            chatMessage(Constants.getString("jm.fullscreen.search.not_found",
+                    Constants.getString("jm.fullscreen.search.mineshaft"), 3200));
+            return;
+        }
+
+        reportStructure("jm.fullscreen.search.mineshaft", mineshaft[0], mineshaft[1]);
+    }
+
+    private void reportStructure(String nameKey, int blockX, int blockZ)
+    {
+        String name = Constants.getString(nameKey);
+        int distance = StructureFinder.distance(new int[]{ blockX, blockZ },
+                MathHelper.floor_double(mc.thePlayer.posX), MathHelper.floor_double(mc.thePlayer.posZ));
+
+        Waypoint waypoint = Waypoint.at(blockX, safeSurfaceY(blockX, blockZ), blockZ,
+                Waypoint.Type.Normal, mc.thePlayer.dimension);
+        waypoint.setName(name + " (" + distance + "m)");
+        waypoint.setColor(0xFF4444);
+        WaypointStore.instance().save(waypoint);
+
+        chatMessage(Constants.getString("jm.fullscreen.search.result", name, blockX, blockZ, distance));
+    }
+
+    /**
+     * [zhenzi] Surface Y without generating chunks: unknown columns fall back to sea level.
+     */
+    private int safeSurfaceY(int blockX, int blockZ)
+    {
+        try
+        {
+            if (mc.theWorld != null && mc.theWorld.getChunkProvider().chunkExists(blockX >> 4, blockZ >> 4))
+            {
+                return getSurfaceY(blockX, blockZ);
+            }
+        }
+        catch (Throwable t)
+        {
+            logger.warn("Unable to resolve surface height at {},{}: {}", blockX, blockZ, LogFormatter.toString(t));
+        }
+        return 64;
+    }
+
+    private void chatMessage(String text)
+    {
+        if (mc.thePlayer != null)
+        {
+            mc.thePlayer.addChatMessage(new ChatComponentText(text));
+        }
     }
 
     /**

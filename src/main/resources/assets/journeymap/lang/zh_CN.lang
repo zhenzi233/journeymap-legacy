@@ -539,3 +539,6 @@ jm.fullscreen.structures.sort.name=名称
 jm.fullscreen.structures.sort.dimension=维度
 jm.fullscreen.structures.sort.tooltip=点击切换排序：名称 / 维度
 jm.fullscreen.search.wrong_dimension=%s 只在%s生成（当前维度不对）
+jm.fullscreen.search.remote_result=%1$s 在%2$s的 %3$s, %4$s（约 %5$s 格）
+jm.fullscreen.search.remote_note_here=路径点已建在%1$s；地牢在地表砸坑之下、村庄在平地，Y 只作参考
+jm.fullscreen.search.remote_note_far=你当前不在%1$s，距离按原点计算；路径点已建在%1$s，到那边就能看到

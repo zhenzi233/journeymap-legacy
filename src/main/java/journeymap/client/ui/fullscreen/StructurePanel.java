@@ -44,7 +44,8 @@ public class StructurePanel extends JmUI
     /** Custom chunk radius; the button next to it only cycles the presets. */
     private String radiusText = String.valueOf(StructureSearch.radiusChunks());
     private boolean radiusFocused;
-    private int sortMode = SORT_NAME;
+    /** Session wide: the panel is rebuilt every time it opens, and the choice should survive that. */
+    private static int sortMode = SORT_NAME;
     private int scrollRow;
 
     public StructurePanel(JmUI returnDisplay)
@@ -424,7 +425,8 @@ public class StructurePanel extends JmUI
         Long seed = SeedStore.knownSeed(mc);
         if (seed != null && mc.thePlayer != null)
         {
-            count = StructureHistory.count(seed.longValue(), mc.thePlayer.dimension, kind.id);
+            count = StructureHistory.count(seed.longValue(),
+                    StructureCatalog.searchDimension(kind, mc.thePlayer.dimension), kind.id);
         }
         return Constants.getString("jm.fullscreen.structures.history", count);
     }
@@ -455,7 +457,7 @@ public class StructurePanel extends JmUI
     {
         Long seed = SeedStore.knownSeed(mc);
         long seedValue = seed == null ? 0L : seed.longValue();
-        int dimension = mc.thePlayer == null ? 0 : mc.thePlayer.dimension;
+        int dimension = mc.thePlayer == null ? 0 : StructureCatalog.searchDimension(kind, mc.thePlayer.dimension);
 
         List<StructureHistory.Entry> found = new ArrayList<StructureHistory.Entry>();
         if (seed != null)

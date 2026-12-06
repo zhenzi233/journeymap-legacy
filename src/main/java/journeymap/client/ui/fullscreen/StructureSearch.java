@@ -93,7 +93,7 @@ public final class StructureSearch
             return;
         }
 
-        if (kind.dimension != null && mc.thePlayer.dimension != kind.dimension.intValue())
+        if (!kind.remote && kind.dimension != null && mc.thePlayer.dimension != kind.dimension.intValue())
         {
             chat(mc, Constants.getString("jm.fullscreen.search.wrong_dimension", kind.getName(), kind.getDimension()));
             return;
@@ -155,6 +155,12 @@ public final class StructureSearch
         int fromZ = MathHelper.floor_double(mc.thePlayer.posZ);
 
         final int dimension = mc.thePlayer.dimension;
+
+        if (kind.remote)
+        {
+            searchRemote(mc, kind, seed);
+            return;
+        }
 
         if ("STRONGHOLD".equals(kind.id))
         {
@@ -325,6 +331,72 @@ public final class StructureSearch
         }
 
         chat(mc, Constants.getString("jm.fullscreen.structures.unsupported_hint", kind.getName()));
+    }
+
+    /**
+     * Structures that only exist in one dimension (moon dungeons, twilight towers, ...): the search
+     * runs from wherever the player stands, and the waypoint plus the history entry are filed under
+     * the kind's own dimension. The reference point for "nearest" is the player when they are in that
+     * dimension and the origin otherwise, which the chat line spells out.
+     */
+    private static void searchRemote(Minecraft mc, StructureCatalog.Kind kind, long seed)
+    {
+        if (mc.thePlayer == null)
+        {
+            return;
+        }
+
+        int target = StructureCatalog.searchDimension(kind, mc.thePlayer.dimension);
+        boolean here = mc.thePlayer.dimension == target;
+        int fromX = here ? MathHelper.floor_double(mc.thePlayer.posX) : 0;
+        int fromZ = here ? MathHelper.floor_double(mc.thePlayer.posZ) : 0;
+
+        List<SpaceFinder.Site> sites = SpaceFinder.search(seed, kind.id, target, fromX, fromZ, radiusChunks());
+        if (sites == null)
+        {
+            chat(mc, Constants.getString("jm.fullscreen.structures.unsupported_hint", kind.getName()));
+            return;
+        }
+
+        for (SpaceFinder.Site site : sites)
+        {
+            if (isKnown(seed, target, kind.id, site.x, site.z))
+            {
+                continue;
+            }
+            reportRemote(mc, kind, seed, target, here, site, fromX, fromZ);
+            return;
+        }
+
+        reportExhausted(mc, kind, seed, target);
+    }
+
+    private static void reportRemote(Minecraft mc, StructureCatalog.Kind kind, long seed, int dimension,
+                                     boolean here, SpaceFinder.Site site, int fromX, int fromZ)
+    {
+        int distance = StructureFinder.distance(new int[]{ site.x, site.z }, fromX, fromZ);
+
+        Waypoint waypoint = Waypoint.at(site.x, site.y, site.z, Waypoint.Type.Normal, dimension);
+        waypoint.setName(kind.getName() + " (" + distance + "m)");
+        waypoint.setColor(kind.color);
+        WaypointStore.instance().save(waypoint);
+
+        StructureHistory.add(seed, dimension, kind.id, site.x, site.y, site.z);
+
+        if (here)
+        {
+            lastResult = new int[]{ site.x, site.z };
+            if (Minecraft.getMinecraft().currentScreen instanceof Fullscreen)
+            {
+                ((Fullscreen) Minecraft.getMinecraft().currentScreen).centerOn(site.x, site.z);
+            }
+        }
+
+        chat(mc, Constants.getString("jm.fullscreen.search.remote_result",
+                kind.getName(), kind.getDimension(), site.x, site.z, distance));
+        chat(mc, Constants.getString(here
+                ? "jm.fullscreen.search.remote_note_here"
+                : "jm.fullscreen.search.remote_note_far", kind.getDimension()));
     }
 
     /**

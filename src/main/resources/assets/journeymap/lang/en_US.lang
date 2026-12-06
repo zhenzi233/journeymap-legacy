@@ -568,3 +568,6 @@ jm.fullscreen.structures.sort.name=Name
 jm.fullscreen.structures.sort.dimension=Dimension
 jm.fullscreen.structures.sort.tooltip=Switch between sorting by name and by dimension
 jm.fullscreen.search.wrong_dimension=%s only generates in %s (wrong dimension)
+jm.fullscreen.search.remote_result=%1$s found in %2$s at %3$s, %4$s (about %5$s blocks away)
+jm.fullscreen.search.remote_note_here=Waypoint saved in %1$s; dungeons sit under a surface crater and villages on the flats, so treat Y as a hint
+jm.fullscreen.search.remote_note_far=You are not in %1$s, so the distance counts from the origin; the waypoint is saved in %1$s

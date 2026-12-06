@@ -58,6 +58,8 @@ public final class StructureCatalog
          * search is allowed from any dimension and the waypoint is saved in the target one.
          */
         public final boolean remote;
+        /** Translation key explaining why an {@link #absent} kind never generates. */
+        public final String absentNote;
 
         Kind(String id, String nameZh, String nameEn, int color, Integer dimension,
              String dimZh, String dimEn, boolean supported)
@@ -74,6 +76,14 @@ public final class StructureCatalog
         Kind(String id, String nameZh, String nameEn, int color, Integer dimension,
              String dimZh, String dimEn, boolean supported, boolean absent, boolean remote)
         {
+            this(id, nameZh, nameEn, color, dimension, dimZh, dimEn, supported, absent, remote,
+                    "jm.fullscreen.structures.absent_note");
+        }
+
+        Kind(String id, String nameZh, String nameEn, int color, Integer dimension,
+             String dimZh, String dimEn, boolean supported, boolean absent, boolean remote,
+             String absentNote)
+        {
             this.id = id;
             this.nameZh = nameZh;
             this.nameEn = nameEn;
@@ -84,6 +94,7 @@ public final class StructureCatalog
             this.supported = supported;
             this.absent = absent;
             this.remote = remote;
+            this.absentNote = absentNote;
         }
 
         /**
@@ -172,26 +183,26 @@ public final class StructureCatalog
         kinds.add(new Kind("ENCELADUS_DUNGEON", "土卫二地牢", "Enceladus dungeon", 0xE6CB93, 41, "土卫二", "Enceladus", true, false, true));
         kinds.add(new Kind("PROTEUS_DUNGEON", "海卫八地牢", "Proteus dungeon", 0xE6CB93, 47, "海卫八", "Proteus", true, false, true));
         kinds.add(new Kind("PLUTO_DUNGEON", "冥王星地牢", "Pluto dungeon", 0xE6CB93, 49, "冥王星", "Pluto", true, false, true));
-        kinds.add(new Kind("TWILIGHT_SMALL_HOLLOW_HILL", "小型矿山", "Small Hollow Hill", 0xB8C785, null, "暮色森林", "Twilight Forest", false));
-        kinds.add(new Kind("TWILIGHT_MEDIUM_HOLLOW_HILL", "中型矿山", "Medium Hollow Hill", 0xB8C785, null, "暮色森林", "Twilight Forest", false));
-        kinds.add(new Kind("TWILIGHT_LARGE_HOLLOW_HILL", "大型矿山", "Large Hollow Hill", 0xB8C785, null, "暮色森林", "Twilight Forest", false));
-        kinds.add(new Kind("TWILIGHT_HEDGE_MAZE", "树篱迷宫", "Hedge Maze", 0xB8C785, null, "暮色森林", "Twilight Forest", false));
-        kinds.add(new Kind("TWILIGHT_NAGA_COURTYARD", "娜迦庭院", "Naga Courtyard", 0xB8C785, null, "暮色森林", "Twilight Forest", false));
-        kinds.add(new Kind("TWILIGHT_LICH_TOWER", "巫妖塔", "Lich Tower", 0xB8C785, null, "暮色森林", "Twilight Forest", false));
-        kinds.add(new Kind("TWILIGHT_ICE_TOWER", "极光宫殿", "Ice Tower", 0xB8C785, null, "暮色森林", "Twilight Forest", false));
-        kinds.add(new Kind("TWILIGHT_QUEST_ISLAND", "任务岛", "Quest Island", 0xB8C785, null, "暮色森林", "Twilight Forest", false));
-        kinds.add(new Kind("TWILIGHT_QUEST_GROVE", "任务树丛", "Quest Grove", 0xB8C785, null, "暮色森林", "Twilight Forest", false));
-        kinds.add(new Kind("TWILIGHT_DRUID_GROVE", "德鲁伊树丛", "Druid Grove", 0xB8C785, null, "暮色森林", "Twilight Forest", false));
-        kinds.add(new Kind("TWILIGHT_FLOATING_RUINS", "浮空遗迹", "Floating Ruins", 0xB8C785, null, "暮色森林", "Twilight Forest", false));
-        kinds.add(new Kind("TWILIGHT_HYDRA_LAIR", "九头蛇巢穴", "Hydra Lair", 0xB8C785, null, "暮色森林", "Twilight Forest", false));
-        kinds.add(new Kind("TWILIGHT_LABYRINTH", "地下迷宫", "Labyrinth", 0xB8C785, null, "暮色森林", "Twilight Forest", false));
-        kinds.add(new Kind("TWILIGHT_DARK_TOWER", "黑暗高塔", "Dark Tower", 0xB8C785, null, "暮色森林", "Twilight Forest", false));
-        kinds.add(new Kind("TWILIGHT_KNIGHT_STRONGHOLD", "骑士要塞", "Knight Stronghold", 0xB8C785, null, "暮色森林", "Twilight Forest", false));
-        kinds.add(new Kind("TWILIGHT_WORLD_TREE", "世界树", "World Tree", 0xB8C785, null, "暮色森林", "Twilight Forest", false));
-        kinds.add(new Kind("TWILIGHT_YETI_LAIR", "雪怪巢穴", "Yeti Lair", 0xB8C785, null, "暮色森林", "Twilight Forest", false));
-        kinds.add(new Kind("TWILIGHT_TROLL_LAIR", "巨魔洞窟", "Troll Lair", 0xB8C785, null, "暮色森林", "Twilight Forest", false));
-        kinds.add(new Kind("TWILIGHT_FINAL_CASTLE", "最终城堡", "Final Castle", 0xB8C785, null, "暮色森林", "Twilight Forest", false));
-        kinds.add(new Kind("TWILIGHT_MUSHROOM_TOWER", "蘑菇塔", "Mushroom Tower", 0xB8C785, null, "暮色森林", "Twilight Forest", false));
+        kinds.add(new Kind("TWILIGHT_SMALL_HOLLOW_HILL", "小型矿山", "Small Hollow Hill", 0xB8C785, 7, "暮色森林", "Twilight Forest", true, false, true));
+        kinds.add(new Kind("TWILIGHT_MEDIUM_HOLLOW_HILL", "中型矿山", "Medium Hollow Hill", 0xB8C785, 7, "暮色森林", "Twilight Forest", true, false, true));
+        kinds.add(new Kind("TWILIGHT_LARGE_HOLLOW_HILL", "大型矿山", "Large Hollow Hill", 0xB8C785, 7, "暮色森林", "Twilight Forest", true, false, true));
+        kinds.add(new Kind("TWILIGHT_HEDGE_MAZE", "树篱迷宫", "Hedge Maze", 0xB8C785, 7, "暮色森林", "Twilight Forest", true, false, true));
+        kinds.add(new Kind("TWILIGHT_NAGA_COURTYARD", "娜迦庭院", "Naga Courtyard", 0xB8C785, 7, "暮色森林", "Twilight Forest", true, false, true));
+        kinds.add(new Kind("TWILIGHT_LICH_TOWER", "巫妖塔", "Lich Tower", 0xB8C785, 7, "暮色森林", "Twilight Forest", true, false, true));
+        kinds.add(new Kind("TWILIGHT_ICE_TOWER", "极光宫殿", "Ice Tower", 0xB8C785, 7, "暮色森林", "Twilight Forest", true, false, true));
+        kinds.add(new Kind("TWILIGHT_QUEST_ISLAND", "任务岛", "Quest Island", 0xB8C785, 7, "暮色森林", "Twilight Forest", false, true, false, "jm.fullscreen.structures.absent_note_disabled"));
+        kinds.add(new Kind("TWILIGHT_QUEST_GROVE", "任务树丛", "Quest Grove", 0xB8C785, 7, "暮色森林", "Twilight Forest", true, false, true));
+        kinds.add(new Kind("TWILIGHT_DRUID_GROVE", "德鲁伊树丛", "Druid Grove", 0xB8C785, 7, "暮色森林", "Twilight Forest", false, true, false, "jm.fullscreen.structures.absent_note_disabled"));
+        kinds.add(new Kind("TWILIGHT_FLOATING_RUINS", "浮空遗迹", "Floating Ruins", 0xB8C785, 7, "暮色森林", "Twilight Forest", false, true, false, "jm.fullscreen.structures.absent_note_disabled"));
+        kinds.add(new Kind("TWILIGHT_HYDRA_LAIR", "九头蛇巢穴", "Hydra Lair", 0xB8C785, 7, "暮色森林", "Twilight Forest", true, false, true));
+        kinds.add(new Kind("TWILIGHT_LABYRINTH", "地下迷宫", "Labyrinth", 0xB8C785, 7, "暮色森林", "Twilight Forest", true, false, true));
+        kinds.add(new Kind("TWILIGHT_DARK_TOWER", "黑暗高塔", "Dark Tower", 0xB8C785, 7, "暮色森林", "Twilight Forest", true, false, true));
+        kinds.add(new Kind("TWILIGHT_KNIGHT_STRONGHOLD", "骑士要塞", "Knight Stronghold", 0xB8C785, 7, "暮色森林", "Twilight Forest", true, false, true));
+        kinds.add(new Kind("TWILIGHT_WORLD_TREE", "世界树", "World Tree", 0xB8C785, 7, "暮色森林", "Twilight Forest", false, true, false, "jm.fullscreen.structures.absent_note_disabled"));
+        kinds.add(new Kind("TWILIGHT_YETI_LAIR", "雪怪巢穴", "Yeti Lair", 0xB8C785, 7, "暮色森林", "Twilight Forest", true, false, true));
+        kinds.add(new Kind("TWILIGHT_TROLL_LAIR", "巨魔洞窟", "Troll Lair", 0xB8C785, 7, "暮色森林", "Twilight Forest", true, false, true));
+        kinds.add(new Kind("TWILIGHT_FINAL_CASTLE", "最终城堡", "Final Castle", 0xB8C785, 7, "暮色森林", "Twilight Forest", true, false, true));
+        kinds.add(new Kind("TWILIGHT_MUSHROOM_TOWER", "蘑菇塔", "Mushroom Tower", 0xB8C785, 7, "暮色森林", "Twilight Forest", true, false, true));
         kinds.add(new Kind("ROGUELIKE_DUNGEON_DESERT", "Roguelike 地牢－沙漠", "Roguelike dungeon — Desert", 0xCAA779, null, "主世界", "Overworld", false));
         kinds.add(new Kind("ROGUELIKE_DUNGEON_FOREST", "Roguelike 地牢－森林", "Roguelike dungeon — Forest", 0xCAA779, null, "主世界", "Overworld", false));
         kinds.add(new Kind("ROGUELIKE_DUNGEON_ICE", "Roguelike 地牢－冰原", "Roguelike dungeon — Ice", 0xCAA779, null, "主世界", "Overworld", false));

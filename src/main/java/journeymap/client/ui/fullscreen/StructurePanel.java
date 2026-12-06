@@ -277,7 +277,7 @@ public class StructurePanel extends JmUI
                 if (hoveredKind.absent)
                 {
                     lines.add(net.minecraft.util.EnumChatFormatting.GRAY
-                            + Constants.getString("jm.fullscreen.structures.absent_note"));
+                            + Constants.getString(hoveredKind.absentNote));
                 }
                 drawHoveringText(lines, mouseX, mouseY, getFontRenderer());
             }

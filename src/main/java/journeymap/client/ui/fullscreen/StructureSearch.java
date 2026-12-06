@@ -351,20 +351,47 @@ public final class StructureSearch
         int fromX = here ? MathHelper.floor_double(mc.thePlayer.posX) : 0;
         int fromZ = here ? MathHelper.floor_double(mc.thePlayer.posZ) : 0;
 
-        List<SpaceFinder.Site> sites = SpaceFinder.search(seed, kind.id, target, fromX, fromZ, radiusChunks());
-        if (sites == null)
+        // {x, z, y} per candidate
+        List<int[]> sites;
+
+        if (kind.id.startsWith("TWILIGHT_"))
         {
-            chat(mc, Constants.getString("jm.fullscreen.structures.unsupported_hint", kind.getName()));
-            return;
+            List<int[]> found = TwilightFinder.find(seed, kind.id, fromX, fromZ, radiusChunks());
+            if (found == null)
+            {
+                chat(mc, Constants.getString("jm.fullscreen.search.twilight_unavailable", kind.getName()));
+                return;
+            }
+            sites = new java.util.ArrayList<int[]>(found.size());
+            for (int[] position : found)
+            {
+                // The feature starts at y=32 and builds up, but the waypoint is more useful at the
+                // surface, which would need terrain generation to know.
+                sites.add(new int[]{ position[0], position[1], 64 });
+            }
+        }
+        else
+        {
+            List<SpaceFinder.Site> space = SpaceFinder.search(seed, kind.id, target, fromX, fromZ, radiusChunks());
+            if (space == null)
+            {
+                chat(mc, Constants.getString("jm.fullscreen.structures.unsupported_hint", kind.getName()));
+                return;
+            }
+            sites = new java.util.ArrayList<int[]>(space.size());
+            for (SpaceFinder.Site site : space)
+            {
+                sites.add(new int[]{ site.x, site.z, site.y });
+            }
         }
 
-        for (SpaceFinder.Site site : sites)
+        for (int[] site : sites)
         {
-            if (isKnown(seed, target, kind.id, site.x, site.z))
+            if (isKnown(seed, target, kind.id, site[0], site[1]))
             {
                 continue;
             }
-            reportRemote(mc, kind, seed, target, here, site, fromX, fromZ);
+            reportRemote(mc, kind, seed, target, here, site[0], site[1], site[2], fromX, fromZ);
             return;
         }
 
@@ -372,28 +399,28 @@ public final class StructureSearch
     }
 
     private static void reportRemote(Minecraft mc, StructureCatalog.Kind kind, long seed, int dimension,
-                                     boolean here, SpaceFinder.Site site, int fromX, int fromZ)
+                                     boolean here, int blockX, int blockZ, int y, int fromX, int fromZ)
     {
-        int distance = StructureFinder.distance(new int[]{ site.x, site.z }, fromX, fromZ);
+        int distance = StructureFinder.distance(new int[]{ blockX, blockZ }, fromX, fromZ);
 
-        Waypoint waypoint = Waypoint.at(site.x, site.y, site.z, Waypoint.Type.Normal, dimension);
+        Waypoint waypoint = Waypoint.at(blockX, y, blockZ, Waypoint.Type.Normal, dimension);
         waypoint.setName(kind.getName() + " (" + distance + "m)");
         waypoint.setColor(kind.color);
         WaypointStore.instance().save(waypoint);
 
-        StructureHistory.add(seed, dimension, kind.id, site.x, site.y, site.z);
+        StructureHistory.add(seed, dimension, kind.id, blockX, y, blockZ);
 
         if (here)
         {
-            lastResult = new int[]{ site.x, site.z };
+            lastResult = new int[]{ blockX, blockZ };
             if (Minecraft.getMinecraft().currentScreen instanceof Fullscreen)
             {
-                ((Fullscreen) Minecraft.getMinecraft().currentScreen).centerOn(site.x, site.z);
+                ((Fullscreen) Minecraft.getMinecraft().currentScreen).centerOn(blockX, blockZ);
             }
         }
 
         chat(mc, Constants.getString("jm.fullscreen.search.remote_result",
-                kind.getName(), kind.getDimension(), site.x, site.z, distance));
+                kind.getName(), kind.getDimension(), blockX, blockZ, distance));
         chat(mc, Constants.getString(here
                 ? "jm.fullscreen.search.remote_note_here"
                 : "jm.fullscreen.search.remote_note_far", kind.getDimension()));

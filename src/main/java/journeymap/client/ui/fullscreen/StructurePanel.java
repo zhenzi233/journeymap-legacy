@@ -205,9 +205,15 @@ public class StructurePanel extends JmUI
             int hoveredRow = rowAt(mouseX, mouseY);
             if (hoveredRow >= 0)
             {
-                String dimension = Constants.getString("jm.fullscreen.structures.dimension",
-                        kinds.get(hoveredRow).getDimension());
-                drawHoveringText(Arrays.asList(dimension), mouseX, mouseY, getFontRenderer());
+                StructureCatalog.Kind hoveredKind = kinds.get(hoveredRow);
+                List<String> lines = new ArrayList<String>();
+                lines.add(Constants.getString("jm.fullscreen.structures.dimension", hoveredKind.getDimension()));
+                if (hoveredKind.absent)
+                {
+                    lines.add(net.minecraft.util.EnumChatFormatting.GRAY
+                            + Constants.getString("jm.fullscreen.structures.absent_note"));
+                }
+                drawHoveringText(lines, mouseX, mouseY, getFontRenderer());
             }
         }
     }
@@ -243,15 +249,21 @@ public class StructurePanel extends JmUI
             DrawUtil.drawRectangle(left + 4, y + 5, 8, 8, kind.color, 255);
             DrawUtil.drawRectangle(left + 4, y + 5, 8, 1, 0x000000, 120);
 
-            int textColor = kind.supported ? 0xFFFFFF : 0x8B8B8B;
-            fontRendererObj.drawStringWithShadow(kind.getName(), left + 18, y + 5, textColor);
+            int textColor = kind.supported ? 0xFFFFFF : (kind.absent ? 0x9C7878 : 0x8B8B8B);
+            String name = kind.getName();
+            if (kind.absent)
+            {
+                name = net.minecraft.util.EnumChatFormatting.STRIKETHROUGH + name
+                        + net.minecraft.util.EnumChatFormatting.RESET;
+            }
+            fontRendererObj.drawStringWithShadow(name, left + 18, y + 5, textColor);
 
-            String tag = Constants.getString(kind.supported
-                    ? "jm.fullscreen.structures.supported"
-                    : "jm.fullscreen.structures.unsupported");
+            String tag = Constants.getString(kind.absent
+                    ? "jm.fullscreen.structures.absent"
+                    : kind.supported ? "jm.fullscreen.structures.supported" : "jm.fullscreen.structures.unsupported");
             int tagWidth = fontRendererObj.getStringWidth(tag);
             fontRendererObj.drawStringWithShadow(tag, left + width - tagWidth - 6, y + 5,
-                    kind.supported ? 0x55FF55 : 0x777777);
+                    kind.supported ? 0x55FF55 : (kind.absent ? 0xC07070 : 0x777777));
 
             if (kind.supported)
             {

@@ -54,6 +54,12 @@ public final class StructureSearch
             return;
         }
 
+        if (kind.absent)
+        {
+            chat(mc, Constants.getString("jm.fullscreen.search.absent", kind.getName()));
+            return;
+        }
+
         if (!kind.supported)
         {
             chat(mc, Constants.getString("jm.fullscreen.structures.unsupported_hint", kind.getName()));

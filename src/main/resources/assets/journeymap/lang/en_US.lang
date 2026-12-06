@@ -563,7 +563,7 @@ jm.fullscreen.structures.absent_note_disabled=Twilight Forest 2.7 disables this 
 jm.fullscreen.structures.absent_note_no_generator=The bundled LootGames (2.2.14) no longer ships a normal dungeon generator, so this structure is never placed
 jm.fullscreen.structures.absent_note_gc4_base=A Galacticraft 4 compatibility "logical start"; GC 3.x on 1.7.10 has no asteroid base generator, so the world never places one
 jm.fullscreen.structures.absent_note_dim_whitelist=Tinkers whitelists only the overworld for slime islands (SlimeIslandDimWhitelist), so the Nether gets none
-jm.fullscreen.search.moon_village_note=The village well sits near the chunk centre (within about 6 blocks); the moon is flat, so treat Y as a hint
+jm.fullscreen.search.moon_village_note=The village well sits near the chunk centre (about 6 blocks); GC only builds some of the registered villages, so click again if this one is empty
 jm.fullscreen.search.mars_cavern_note=This is a cavern at y=25 (cave vines grow there), not a surface structure - dig down
 jm.fullscreen.search.roguelike_note=Candidate: the dungeon scatters 40-100 blocks from the origin and the theme is a weighted pick among matching biomes. Look around if the entrance is not right there
 jm.fullscreen.search.twilight_unavailable=%s needs Twilight Forest biome sampling, which is unavailable right now (see the log line "[zhenzi] Twilight Forest biome sampler")

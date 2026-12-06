@@ -31,6 +31,9 @@ public final class StructureSearch
 
     private static int radius = 200;
 
+    /** Block position of the most recent hit, so the panel can centre the map on it. */
+    private static int[] lastResult;
+
     private StructureSearch()
     {
     }
@@ -75,6 +78,8 @@ public final class StructureSearch
         {
             return;
         }
+
+        lastResult = null;
 
         if (kind.absent)
         {
@@ -123,6 +128,17 @@ public final class StructureSearch
                 chat(mc, Constants.getString("jm.fullscreen.search.no_seed"));
             }
         });
+    }
+
+    /**
+     * The block position reported by the last {@link #run} call, or null when nothing was found.
+     * Consumed once: the structure panel uses it to centre the map on the new waypoint.
+     */
+    public static int[] takeLastResult()
+    {
+        int[] result = lastResult;
+        lastResult = null;
+        return result;
     }
 
     /**
@@ -393,6 +409,7 @@ public final class StructureSearch
         WaypointStore.instance().save(waypoint);
 
         StructureHistory.add(seed, dimension, kind.id, blockX, y, blockZ);
+        lastResult = new int[]{ blockX, blockZ };
 
         chat(mc, Constants.getString("jm.fullscreen.search.result", kind.getName(), blockX, blockZ, distance));
 

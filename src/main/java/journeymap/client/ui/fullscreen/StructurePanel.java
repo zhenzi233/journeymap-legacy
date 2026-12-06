@@ -513,7 +513,22 @@ public class StructurePanel extends JmUI
         }
 
         StructureSearch.run(kind);
+        int[] target = StructureSearch.takeLastResult();
         closeAndReturn();
+        centerOnTarget(target);
+    }
+
+    /**
+     * After a hit, put the map where the structure is instead of leaving the player in the middle.
+     * The follow button gets switched off by {@code centerOn}, exactly like clicking a waypoint does.
+     */
+    private void centerOnTarget(int[] target)
+    {
+        if (target == null || !(returnDisplay instanceof Fullscreen))
+        {
+            return;
+        }
+        ((Fullscreen) returnDisplay).centerOn(target[0], target[1]);
     }
 
     @Override

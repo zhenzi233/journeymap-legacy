@@ -1150,15 +1150,21 @@ public class Fullscreen extends JmUI
     {
         if (waypoint.getDimensions().contains(mc.thePlayer.dimension))
         {
-            state.follow.set(false);
-            state.requireRefresh();
-            int x = waypoint.getX();
-            int z = waypoint.getZ();
-
-            gridRenderer.center(state.getCurrentMapType(), x, z, fullMapProperties.zoomLevel.get());
-            refreshState();
-            updateScreen();
+            centerOn(waypoint.getX(), waypoint.getZ());
         }
+    }
+
+    /**
+     * Moves the map so the given block coordinate is in the middle, the same way the follow button
+     * keeps the player centred. Used by the structure panel after a search hit.
+     */
+    public void centerOn(int blockX, int blockZ)
+    {
+        state.follow.set(false);
+        state.requireRefresh();
+        gridRenderer.center(state.getCurrentMapType(), blockX, blockZ, fullMapProperties.zoomLevel.get());
+        refreshState();
+        updateScreen();
     }
 
     /**

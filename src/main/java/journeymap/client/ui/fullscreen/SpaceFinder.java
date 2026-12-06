@@ -12,8 +12,9 @@ import java.util.List;
 import java.util.Random;
 
 /**
- * [zhenzi] Seed only arithmetic for the space structures: the Galacticraft / GalaxySpace dungeons,
- * the Galacticraft moon village and the Amun-Ra robot village and obsidian pyramid.
+ * [zhenzi] Seed only arithmetic for the space structures: the Galacticraft / GalaxySpace dungeons
+ * and the Amun-Ra robot village and obsidian pyramid. The Galacticraft moon village is a per chunk
+ * rule rather than a per cell one, so it lives in {@link MoonMarsFinder} instead.
  * <p>
  * All of these generate from the level seed alone - none of them touches the Random that Forge has
  * already consumed in {@code populate()} - so the positions below are exact, not candidates:
@@ -32,11 +33,11 @@ import java.util.Random;
  * {@code seed ^ salt ^ cellX ^ cellZ}.</li>
  * </ul>
  * <p>
- * The Galacticraft moon village is deliberately not implemented: {@code MapGenVillageMoon} seeds its
- * Random with the adjusted <b>chunk</b> coordinates instead of the cell index, and predicting from
- * that formula puts nothing where the game builds a village. The Chunkbase companion project has the
- * same model and the same miss, so the reading itself is wrong somewhere - leave it unclaimed until
- * somebody can check {@code World.func_72843_D} against a real village.
+ * The Galacticraft moon village is not here: {@code MapGenVillageMoon} seeds its Random with the
+ * adjusted <b>chunk</b> coordinates instead of the cell index, so it cannot be expressed as one
+ * candidate per cell. Feeding that formula cell indices is what made an earlier attempt report
+ * nothing where the game builds a village; the per chunk test in {@link MoonMarsFinder} matches
+ * {@code MoonVillage.dat}, so the formula was right and the input was wrong.
  * The block position is the chunk centre ({@code chunk * 16 + 8}) in every case. The Y is only
  * meaningful for the dungeons, where the game passes a fixed floor height.
  */

@@ -150,8 +150,12 @@ public final class StructureCatalog
         kinds.add(new Kind("STRONGHOLD", "要塞", "Stronghold", 0xD8D3AD, 0, "主世界", "Overworld", true));
         kinds.add(new Kind("MINESHAFT", "废弃矿井", "Mineshaft", 0xC8996C, 0, "主世界", "Overworld", true));
         kinds.add(new Kind("MOON_DUNGEON", "月球地牢", "Moon dungeon", 0xE5C88D, 28, "月球", "Moon", true, false, true));
-        // Predicted from the decompiled rule but verified wrong in game (and Chunkbase misses it too),
-        // so it goes back to "not yet" instead of handing out coordinates that do not exist.
+        // Per chunk rule from MapGenVillageMoon, not per cell: ax = cx < 0 ? cx - 31 : cx, then
+        // Random(ax*341873128712 + az*132897987541 + seed + 10387312) picks one chunk in 32 per axis.
+        // GC dropped the vanilla biome check, so this is pure seed arithmetic and the coordinates match
+        // MoonVillage.dat. What it cannot promise is blocks: the moon chunk provider only registers
+        // villages when a chunk is reloaded from disk, so roughly one in four is actually built - the
+        // tooltip says "only some get built, click again" because of that (StructureSearch#noteKeyFor).
         kinds.add(new Kind("MOON_VILLAGE", "月球村庄", "Moon village", 0xA3D89E, 28, "月球", "Moon", true, false, true));
         kinds.add(new Kind("VILLAGE", "村庄", "Village", 0xD9B773, 0, "主世界", "Overworld", true));
         kinds.add(new Kind("VANILLA_SPAWNER_DUNGEON", "刷怪笼候选", "Spawner dungeon candidate", 0xA5A5A5, 0, "主世界", "Overworld", false));

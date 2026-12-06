@@ -52,9 +52,10 @@ public final class StructureFinder
     }
 
     /**
-     * Nearest mineshaft to the given block position, or null when none is within the radius.
+     * Every mineshaft within the radius, nearest first. Used to walk past the shafts that were
+     * already reported.
      */
-    public static int[] nearestMineshaft(long seed, int fromX, int fromZ, int radiusChunks)
+    public static List<int[]> mineshafts(long seed, int fromX, int fromZ, int radiusChunks)
     {
         Random base = new Random(seed);
         long a = base.nextLong();
@@ -62,33 +63,29 @@ public final class StructureFinder
 
         int centerChunkX = fromX >> 4;
         int centerChunkZ = fromZ >> 4;
-        int[] best = null;
-        double bestDistance = Double.MAX_VALUE;
+        List<int[]> found = new ArrayList<int[]>();
 
         for (int chunkZ = centerChunkZ - radiusChunks; chunkZ <= centerChunkZ + radiusChunks; chunkZ++)
         {
             for (int chunkX = centerChunkX - radiusChunks; chunkX <= centerChunkX + radiusChunks; chunkX++)
             {
-                if (!isMineshaft(a, b, seed, chunkX, chunkZ))
+                if (isMineshaft(a, b, seed, chunkX, chunkZ))
                 {
-                    continue;
-                }
-
-                int x = chunkX * 16 + 8;
-                int z = chunkZ * 16 + 8;
-                double dx = x - fromX;
-                double dz = z - fromZ;
-                double distance = dx * dx + dz * dz;
-
-                if (distance < bestDistance)
-                {
-                    bestDistance = distance;
-                    best = new int[]{ x, z };
+                    found.add(new int[]{ chunkX * 16 + 8, chunkZ * 16 + 8 });
                 }
             }
         }
 
-        return best;
+        return sortByDistance(found, fromX, fromZ);
+    }
+
+    /**
+     * Nearest mineshaft to the given block position, or null when none is within the radius.
+     */
+    public static int[] nearestMineshaft(long seed, int fromX, int fromZ, int radiusChunks)
+    {
+        List<int[]> all = mineshafts(seed, fromX, fromZ, radiusChunks);
+        return all.isEmpty() ? null : all.get(0);
     }
 
     private static boolean isMineshaft(long a, long b, long seed, int chunkX, int chunkZ)

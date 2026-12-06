@@ -5,6 +5,7 @@
 
 package journeymap.client.ui.fullscreen;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import journeymap.client.Constants;
@@ -28,6 +29,7 @@ public class StructurePanel extends JmUI
     private static final int LIST_MAX_WIDTH = 460;
 
     private final List<StructureCatalog.Kind> kinds = StructureCatalog.all();
+    private final StructureHistoryPopup historyPopup = new StructureHistoryPopup();
     private Button buttonRadius;
     private Button buttonClose;
     private int scrollRow;
@@ -137,6 +139,7 @@ public class StructurePanel extends JmUI
 
         super.drawScreen(mouseX, mouseY, partial);
         drawList(mouseX, mouseY);
+        historyPopup.draw(mouseX, mouseY);
     }
 
     private void drawList(int mouseX, int mouseY)
@@ -178,6 +181,20 @@ public class StructurePanel extends JmUI
             int tagWidth = fontRendererObj.getStringWidth(tag);
             fontRendererObj.drawStringWithShadow(tag, left + width - tagWidth - 6, y + 5,
                     kind.supported ? 0x55FF55 : 0x777777);
+
+            if (kind.supported)
+            {
+                int[] chip = chipRect(i);
+                if (chip != null)
+                {
+                    DrawUtil.drawRectangle(chip[0], chip[1], chip[2], chip[3], 0x000000, 150);
+                    DrawUtil.drawRectangle(chip[0], chip[1], chip[2], 1, 0xFFFFFF, 70);
+                    String label = historyLabel(kind);
+                    fontRendererObj.drawStringWithShadow(label,
+                            chip[0] + (chip[2] - fontRendererObj.getStringWidth(label)) / 2,
+                            chip[1] + 2, 0xFFD700);
+                }
+            }
         }
 
         String count = Constants.getString("jm.fullscreen.structures.count",
@@ -212,9 +229,98 @@ public class StructurePanel extends JmUI
         return value < min ? min : (value > max ? max : value);
     }
 
+    /**
+     * Bounds of the per-row history chip, or null when the row has none / is off screen.
+     */
+    private int[] chipRect(int index)
+    {
+        if (index < 0 || index >= kinds.size())
+        {
+            return null;
+        }
+
+        StructureCatalog.Kind kind = kinds.get(index);
+        if (!kind.supported || mc.thePlayer == null)
+        {
+            return null;
+        }
+
+        int y = listTop() + (index - scrollRow) * ROW_HEIGHT;
+        if (y < listTop() || y + ROW_HEIGHT > listBottom())
+        {
+            return null;
+        }
+
+        String tag = Constants.getString("jm.fullscreen.structures.supported");
+        String label = historyLabel(kind);
+        int chipWidth = fontRendererObj.getStringWidth(label) + 10;
+        int right = listLeft() + listWidth() - fontRendererObj.getStringWidth(tag) - 14;
+        return new int[]{ right - chipWidth, y + 3, chipWidth, 12 };
+    }
+
+    private String historyLabel(StructureCatalog.Kind kind)
+    {
+        int count = 0;
+        Long seed = SeedStore.knownSeed(mc);
+        if (seed != null && mc.thePlayer != null)
+        {
+            count = StructureHistory.count(seed.longValue(), mc.thePlayer.dimension, kind.id);
+        }
+        return Constants.getString("jm.fullscreen.structures.history", count);
+    }
+
+    private int chipAt(int mouseX, int mouseY)
+    {
+        for (int i = scrollRow; i < kinds.size(); i++)
+        {
+            int[] chip = chipRect(i);
+            if (chip == null)
+            {
+                if (listTop() + (i - scrollRow) * ROW_HEIGHT >= listBottom())
+                {
+                    break;
+                }
+                continue;
+            }
+            if (mouseX >= chip[0] && mouseX < chip[0] + chip[2]
+                    && mouseY >= chip[1] && mouseY < chip[1] + chip[3])
+            {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    private void openHistory(StructureCatalog.Kind kind)
+    {
+        List<StructureHistory.Entry> found = new ArrayList<StructureHistory.Entry>();
+        Long seed = SeedStore.knownSeed(mc);
+        if (seed != null && mc.thePlayer != null)
+        {
+            found = StructureHistory.entries(seed.longValue(), mc.thePlayer.dimension, kind.id);
+        }
+
+        int[] chip = chipRect(kinds.indexOf(kind));
+        int anchorX = chip == null ? (width - 220) / 2 : chip[0];
+        int anchorY = chip == null ? headerHeight + 20 : chip[1] + chip[3] + 2;
+        historyPopup.open(anchorX, anchorY, width, height, kind.getName(), found);
+    }
+
     @Override
     protected void mouseClicked(int mouseX, int mouseY, int mouseButton)
     {
+        if (historyPopup.mouseClicked(mouseX, mouseY, mouseButton))
+        {
+            return;
+        }
+
+        int chip = mouseButton == 0 ? chipAt(mouseX, mouseY) : -1;
+        if (chip >= 0)
+        {
+            openHistory(kinds.get(chip));
+            return;
+        }
+
         int index = mouseButton == 0 ? rowAt(mouseX, mouseY) : -1;
         if (index < 0)
         {
@@ -232,6 +338,16 @@ public class StructurePanel extends JmUI
 
         StructureSearch.run(kind);
         closeAndReturn();
+    }
+
+    @Override
+    protected void keyTyped(char character, int keyCode)
+    {
+        if (historyPopup.keyTyped(keyCode))
+        {
+            return;
+        }
+        super.keyTyped(character, keyCode);
     }
 
     @Override

@@ -8,6 +8,7 @@ package journeymap.client.ui.fullscreen;
 import java.util.List;
 
 import journeymap.client.Constants;
+import journeymap.client.command.CmdTeleportWaypoint;
 import journeymap.client.model.Waypoint;
 import journeymap.client.waypoint.WaypointStore;
 import net.minecraft.client.Minecraft;
@@ -109,42 +110,90 @@ public final class StructureSearch
         int fromX = MathHelper.floor_double(mc.thePlayer.posX);
         int fromZ = MathHelper.floor_double(mc.thePlayer.posZ);
 
+        final int dimension = mc.thePlayer.dimension;
+
         if ("STRONGHOLD".equals(kind.id))
         {
             List<int[]> candidates = StructureFinder.sortByDistance(StructureFinder.strongholds(seed), fromX, fromZ);
-            int[] best = candidates.get(0);
-            report(mc, kind, best[0], best[1]);
+            for (int[] candidate : candidates)
+            {
+                if (!isKnown(seed, dimension, kind.id, candidate[0], candidate[1]))
+                {
+                    report(mc, kind, seed, candidate[0], candidate[1]);
+                    return;
+                }
+            }
+            reportExhausted(mc, kind, seed, dimension);
             return;
         }
 
         if ("MINESHAFT".equals(kind.id))
         {
-            int[] shaft = StructureFinder.nearestMineshaft(seed, fromX, fromZ, radiusChunks());
-            if (shaft == null)
+            List<int[]> shafts = StructureFinder.mineshafts(seed, fromX, fromZ, radiusChunks());
+            for (int[] shaft : shafts)
             {
-                chat(mc, Constants.getString("jm.fullscreen.search.not_found", kind.getName(), radiusChunks()));
-                return;
+                if (!isKnown(seed, dimension, kind.id, shaft[0], shaft[1]))
+                {
+                    report(mc, kind, seed, shaft[0], shaft[1]);
+                    return;
+                }
             }
-            report(mc, kind, shaft[0], shaft[1]);
+            reportExhausted(mc, kind, seed, dimension);
             return;
         }
 
         chat(mc, Constants.getString("jm.fullscreen.structures.unsupported_hint", kind.getName()));
     }
 
-    private static void report(Minecraft mc, StructureCatalog.Kind kind, int blockX, int blockZ)
+    private static void report(Minecraft mc, StructureCatalog.Kind kind, long seed, int blockX, int blockZ)
     {
         int fromX = MathHelper.floor_double(mc.thePlayer.posX);
         int fromZ = MathHelper.floor_double(mc.thePlayer.posZ);
         int distance = StructureFinder.distance(new int[]{ blockX, blockZ }, fromX, fromZ);
+        int y = surfaceY(mc, blockX, blockZ);
+        int dimension = mc.thePlayer.dimension;
 
-        Waypoint waypoint = Waypoint.at(blockX, surfaceY(mc, blockX, blockZ), blockZ,
-                Waypoint.Type.Normal, mc.thePlayer.dimension);
+        Waypoint waypoint = Waypoint.at(blockX, y, blockZ, Waypoint.Type.Normal, dimension);
         waypoint.setName(kind.getName() + " (" + distance + "m)");
         waypoint.setColor(kind.color);
         WaypointStore.instance().save(waypoint);
 
+        StructureHistory.add(seed, dimension, kind.id, blockX, y, blockZ);
+
         chat(mc, Constants.getString("jm.fullscreen.search.result", kind.getName(), blockX, blockZ, distance));
+    }
+
+    private static boolean isKnown(long seed, int dimension, String kindId, int blockX, int blockZ)
+    {
+        return StructureHistory.contains(seed, dimension, kindId, blockX, blockZ);
+    }
+
+    private static void reportExhausted(Minecraft mc, StructureCatalog.Kind kind, long seed, int dimension)
+    {
+        chat(mc, Constants.getString("jm.fullscreen.search.exhausted", kind.getName(),
+                StructureHistory.count(seed, dimension, kind.id)));
+    }
+
+    /**
+     * Teleports to an entry of the history popup (needs the same permission /tp does).
+     */
+    public static void teleport(StructureHistory.Entry entry)
+    {
+        Minecraft mc = Minecraft.getMinecraft();
+        if (mc.thePlayer == null)
+        {
+            return;
+        }
+
+        if (!CmdTeleportWaypoint.isPermitted(mc))
+        {
+            chat(mc, Constants.getString("jm.fullscreen.search.no_permission"));
+            return;
+        }
+
+        mc.thePlayer.sendChatMessage("/tp " + mc.thePlayer.getCommandSenderName() + " "
+                + entry.x + " " + entry.y + " " + entry.z);
+        mc.displayGuiScreen(null);
     }
 
     /**

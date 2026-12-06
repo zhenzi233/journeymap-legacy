@@ -290,7 +290,7 @@ public final class StructureSearch
             {
                 if (!isKnown(seed, dimension, kind.id, dungeon[0], dungeon[1]))
                 {
-                    report(mc, kind, seed, dungeon[0], dungeon[1], -1, "jm.fullscreen.search.dungeon_note");
+                    report(mc, kind, seed, dungeon[0], dungeon[1]);
                     return;
                 }
             }
@@ -446,24 +446,6 @@ public final class StructureSearch
 
         chat(mc, Constants.getString("jm.fullscreen.search.remote_result",
                 kind.getName(), kind.getDimension(), blockX, blockZ, distance));
-        chat(mc, Constants.getString(here
-                ? "jm.fullscreen.search.remote_note_here"
-                : "jm.fullscreen.search.remote_note_far", kind.getDimension()));
-
-        if (kind.id.startsWith("ROGUELIKE_DUNGEON"))
-        {
-            chat(mc, Constants.getString("jm.fullscreen.search.roguelike_note"));
-        }
-
-        if ("MOON_VILLAGE".equals(kind.id))
-        {
-            chat(mc, Constants.getString("jm.fullscreen.search.moon_village_note"));
-        }
-
-        if ("MARS_CAVERN".equals(kind.id))
-        {
-            chat(mc, Constants.getString("jm.fullscreen.search.mars_cavern_note"));
-        }
     }
 
     /**
@@ -491,7 +473,7 @@ public final class StructureSearch
             {
                 continue;
             }
-            report(mc, kind, seed, site.x, site.z, site.y, noteKey(kind.id));
+            report(mc, kind, seed, site.x, site.z, site.y);
             return;
         }
         reportExhausted(mc, kind, seed, dimension);
@@ -503,8 +485,20 @@ public final class StructureSearch
                 || "RWG2_UNLIT_TWILIGHT_PORTAL".equals(kindId);
     }
 
-    private static String noteKey(String kindId)
+    /**
+     * Translation key of the one-line explanation shown in the panel tooltip for this kind, or null.
+     * These used to be extra chat lines, which turned a handful of clicks into a wall of text.
+     */
+    public static String noteKeyFor(String kindId)
     {
+        if (kindId == null)
+        {
+            return null;
+        }
+        if ("NETHER_FORTRESS".equals(kindId))
+        {
+            return "jm.fullscreen.search.approximate";
+        }
         if ("AE2_METEORITE".equals(kindId))
         {
             return "jm.fullscreen.search.meteor_note";
@@ -517,20 +511,35 @@ public final class StructureSearch
         {
             return "jm.fullscreen.search.lava_cave_note";
         }
+        if ("LOOTGAMES_DUNGEON".equals(kindId))
+        {
+            return "jm.fullscreen.search.dungeon_note";
+        }
+        if (kindId.startsWith("ROGUELIKE_DUNGEON"))
+        {
+            return "jm.fullscreen.search.roguelike_note";
+        }
+        if ("MOON_VILLAGE".equals(kindId))
+        {
+            return "jm.fullscreen.search.moon_village_note";
+        }
+        if ("MARS_CAVERN".equals(kindId))
+        {
+            return "jm.fullscreen.search.mars_cavern_note";
+        }
         return null;
     }
 
     private static void report(Minecraft mc, StructureCatalog.Kind kind, long seed, int blockX, int blockZ)
     {
-        report(mc, kind, seed, blockX, blockZ, -1, null);
+        report(mc, kind, seed, blockX, blockZ, -1);
     }
 
     /**
      * @param knownY block height the prediction already knows, or -1 to use the surface
-     * @param note   translation key of an extra chat line, or null
      */
     private static void report(Minecraft mc, StructureCatalog.Kind kind, long seed, int blockX, int blockZ,
-                               int knownY, String note)
+                               int knownY)
     {
         if (mc.thePlayer == null)
         {
@@ -557,17 +566,9 @@ public final class StructureSearch
             ((Fullscreen) Minecraft.getMinecraft().currentScreen).centerOn(blockX, blockZ);
         }
 
+        // One chat line per hit: the explanations live in the panel tooltip (see noteKeyFor), so a
+        // series of clicks does not fill the chat window.
         chat(mc, Constants.getString("jm.fullscreen.search.result", kind.getName(), blockX, blockZ, distance));
-
-        if ("NETHER_FORTRESS".equals(kind.id))
-        {
-            chat(mc, Constants.getString("jm.fullscreen.search.approximate"));
-        }
-
-        if (note != null)
-        {
-            chat(mc, Constants.getString(note));
-        }
     }
 
     private static boolean isKnown(long seed, int dimension, String kindId, int blockX, int blockZ)

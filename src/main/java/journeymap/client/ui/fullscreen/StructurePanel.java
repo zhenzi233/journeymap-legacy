@@ -274,6 +274,17 @@ public class StructurePanel extends JmUI
                 StructureCatalog.Kind hoveredKind = kinds.get(hoveredRow);
                 List<String> lines = new ArrayList<String>();
                 lines.add(Constants.getString("jm.fullscreen.structures.dimension", hoveredKind.getDimension()));
+                String noteKey = StructureSearch.noteKeyFor(hoveredKind.id);
+                if (noteKey != null)
+                {
+                    // the explanations that used to be extra chat lines live here instead; wrap them
+                    // so the tooltip stays inside the window
+                    String note = Constants.getString(noteKey);
+                    for (String part : wrap(note, 34))
+                    {
+                        lines.add(net.minecraft.util.EnumChatFormatting.GRAY + part);
+                    }
+                }
                 if (hoveredKind.absent)
                 {
                     lines.add(net.minecraft.util.EnumChatFormatting.GRAY
@@ -417,6 +428,46 @@ public class StructurePanel extends JmUI
         int chipWidth = fontRendererObj.getStringWidth(label) + 10;
         int right = listLeft() + listWidth() - fontRendererObj.getStringWidth(tag) - 14;
         return new int[]{ right - chipWidth, y + 3, chipWidth, 12 };
+    }
+
+    /**
+     * Breaks a long tooltip line at a punctuation mark (or hard at {@code width} characters) so a full
+     * sentence does not stretch across the screen.
+     */
+    private static List<String> wrap(String text, int width)
+    {
+        List<String> parts = new ArrayList<String>();
+        if (text == null || text.length() == 0)
+        {
+            return parts;
+        }
+
+        int start = 0;
+        while (start < text.length())
+        {
+            int end = Math.min(text.length(), start + width);
+            if (end < text.length())
+            {
+                int cut = -1;
+                for (int i = end; i > start + width / 2; i--)
+                {
+                    char c = text.charAt(i - 1);
+                    if (c == '；' || c == '，' || c == '。' || c == ';' || c == ',')
+                    {
+                        cut = i;
+                        break;
+                    }
+                }
+                if (cut > 0)
+                {
+                    end = cut;
+                }
+            }
+            parts.add(text.substring(start, end));
+            start = end;
+        }
+
+        return parts;
     }
 
     private String historyLabel(StructureCatalog.Kind kind)

@@ -6,6 +6,7 @@
 package journeymap.client.ui.fullscreen;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 import journeymap.client.Constants;
@@ -140,6 +141,17 @@ public class StructurePanel extends JmUI
         super.drawScreen(mouseX, mouseY, partial);
         drawList(mouseX, mouseY);
         historyPopup.draw(mouseX, mouseY);
+
+        if (!historyPopup.isOpen())
+        {
+            int hoveredRow = rowAt(mouseX, mouseY);
+            if (hoveredRow >= 0)
+            {
+                String dimension = Constants.getString("jm.fullscreen.structures.dimension",
+                        kinds.get(hoveredRow).getDimension());
+                drawHoveringText(Arrays.asList(dimension), mouseX, mouseY, getFontRenderer());
+            }
+        }
     }
 
     private void drawList(int mouseX, int mouseY)

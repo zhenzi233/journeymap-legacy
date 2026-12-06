@@ -518,3 +518,4 @@ jm.fullscreen.structures.clear.confirm=确认清空？
 jm.fullscreen.structures.cleared=已清空 %s 的记录
 jm.fullscreen.structures.limit=上限 %s 条
 jm.fullscreen.structures.scroll_position=%s-%s / %s
+jm.fullscreen.structures.dimension=维度：%s

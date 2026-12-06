@@ -550,6 +550,7 @@ jm.fullscreen.search.not_continental=This world is not the RWG2_CONTINENTS type,
 jm.fullscreen.search.lava_cave_note=The lava cave chamber is at y=39; look for a surface opening or dig down to it
 jm.fullscreen.search.junction_note=Platform on the river junction (y=66); RWG2 builds nothing where the crossing is dry
 jm.fullscreen.search.meteor_note=Meteorite centre; surface impacts leave a crater, underground ones sit at y=128
+jm.fullscreen.search.dungeon_note=LootGames puzzle dungeon sits on the chunk centre, usually buried; dig down from the coordinate
 jm.fullscreen.structures.clear=Clear
 jm.fullscreen.structures.clear.confirm=Clear?
 jm.fullscreen.structures.cleared=Cleared the %s history

@@ -521,6 +521,7 @@ jm.fullscreen.search.not_continental=这个世界的类型不是 RWG2_CONTINENTS
 jm.fullscreen.search.lava_cave_note=熔岩洞室中心在 y=39；地表一般有开口，没有就直接挖到 39 层
 jm.fullscreen.search.junction_note=河道交汇点上的平台（y≈66）；那里没有水的话 RWG2 不会搭平台
 jm.fullscreen.search.meteor_note=陨石中心；地表陨石已砸出坑，地下陨石中心在 y=128 要往下挖
+jm.fullscreen.search.dungeon_note=LootGames 谜题地牢在区块中心，通常埋在地下，从坐标往下挖
 jm.fullscreen.structures.clear=清空
 jm.fullscreen.structures.clear.confirm=确认清空？
 jm.fullscreen.structures.cleared=已清空 %s 的记录

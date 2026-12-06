@@ -53,8 +53,6 @@ public final class RwgLandmarks
     public static final String LIT_PORTAL = "LIT_PORTAL";
     public static final String UNLIT_PORTAL = "UNLIT_PORTAL";
     public static final String RIVER_PUZZLE = "PUZZLE";
-    /** Reported when the content mod that builds the centrepiece is missing. */
-    public static final String PLAIN = "PLAIN";
     /** Subtypes reported for meteorites. */
     public static final String METEOR_SURFACE = "SURFACE";
     public static final String METEOR_UNDERGROUND = "UNDERGROUND";
@@ -274,14 +272,7 @@ public final class RwgLandmarks
 
             long choice = mix(seed ^ packed ^ LAVA_CENTERPIECE_SALT);
             String subtype;
-            if ((choice & 3L) == 0L)
-            {
-                subtype = NETHER_PORTAL;
-            }
-            else
-            {
-                subtype = isModLoaded("lootgames") ? LAVA_PUZZLE : PLAIN;
-            }
+            subtype = (choice & 3L) == 0L ? NETHER_PORTAL : LAVA_PUZZLE;
             if (wanted != null && !wanted.equals(subtype))
             {
                 return;
@@ -326,10 +317,6 @@ public final class RwgLandmarks
             {
                 return;
             }
-            if (!PLAIN.equals(subtype) && !centrepieceModPresent(subtype))
-            {
-                subtype = PLAIN;
-            }
             if (wanted != null && !wanted.equals(subtype))
             {
                 return;
@@ -348,28 +335,6 @@ public final class RwgLandmarks
         catch (Throwable ignored)
         {
             // keep scanning
-        }
-    }
-
-    /** A lit/unlit portal needs Twilight Forest, a puzzle needs LootGames; without them RWG2 left a bare spot. */
-    private static boolean centrepieceModPresent(String subtype)
-    {
-        if (RIVER_PUZZLE.equals(subtype))
-        {
-            return isModLoaded("lootgames");
-        }
-        return isModLoaded("TwilightForest");
-    }
-
-    private static boolean isModLoaded(String modId)
-    {
-        try
-        {
-            return cpw.mods.fml.common.Loader.isModLoaded(modId);
-        }
-        catch (Throwable t)
-        {
-            return true;
         }
     }
 

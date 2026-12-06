@@ -282,6 +282,60 @@ public final class StructureFinder
         return sortByDistance(found, fromX, fromZ);
     }
 
+    /** LootGames config/lootgames/general.cfg: per_dimension_configs "0| 20". */
+    private static final int LOOTGAMES_RHOMBUS = 20;
+
+    /**
+     * LootGames puzzle dungeons.
+     * <p>
+     * {@code LootGamesWorldGen.canSpawnInChunk_v3} turns the chunk coordinates into a pair of
+     * "rhombus" coordinates ({@code xc = 2x + z}, {@code zc = 2z + x}), seeds a Random from the world
+     * seed plus the rhombus index (the {@code << 14} is an int shift in the original, so it wraps at
+     * 32 bits) and keeps the chunk when the modular position matches the two rolled offsets. Every
+     * input is the level seed, so the prediction is exact; only the config's rhombus size is fixed
+     * here.
+     */
+    public static List<int[]> lootGamesDungeons(long seed, int fromX, int fromZ, int radiusChunks)
+    {
+        List<int[]> found = new ArrayList<int[]>();
+        int fromChunkX = fromX >> 4;
+        int fromChunkZ = fromZ >> 4;
+        int minChunkX = fromChunkX - radiusChunks;
+        int maxChunkX = fromChunkX + radiusChunks;
+        int minChunkZ = fromChunkZ - radiusChunks;
+        int maxChunkZ = fromChunkZ + radiusChunks;
+        int divisor = LOOTGAMES_RHOMBUS * 2;
+
+        for (int chunkZ = minChunkZ; chunkZ <= maxChunkZ; chunkZ++)
+        {
+            for (int chunkX = minChunkX; chunkX <= maxChunkX; chunkX++)
+            {
+                int xc = chunkX * 2 + chunkZ;
+                int zc = chunkZ * 2 + chunkX;
+                Random random = new Random(seed + (long) (xc / divisor) + (long) ((zc / divisor) << 14));
+                int pos1 = 3 + random.nextInt(divisor - 3);
+                int pos2 = 3 + random.nextInt(divisor - 3);
+                int modX = mod(xc, divisor);
+                int modZ = mod(zc, divisor);
+
+                if (modX >= 3 && modZ >= 3
+                        && ((modX == pos1 && modZ == pos2)
+                        || (modX == pos1 + 1 && (modZ == pos2 || modZ == pos2 + 1))))
+                {
+                    found.add(new int[]{ chunkX * 16 + 8, chunkZ * 16 + 8 });
+                }
+            }
+        }
+
+        return sortByDistance(found, fromX, fromZ);
+    }
+
+    private static int mod(int value, int divisor)
+    {
+        int result = value % divisor;
+        return result < 0 ? result + divisor : result;
+    }
+
     /**
      * The same three rings, but with the vanilla biome snapping applied (MapGenStronghold asks
      * findBiomePosition for a warm biome within 112 blocks and moves the ring point there). Exact

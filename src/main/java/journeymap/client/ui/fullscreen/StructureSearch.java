@@ -235,6 +235,21 @@ public final class StructureSearch
             return;
         }
 
+        if ("LOOTGAMES_DUNGEON".equals(kind.id))
+        {
+            List<int[]> dungeons = StructureFinder.lootGamesDungeons(seed, fromX, fromZ, radiusChunks());
+            for (int[] dungeon : dungeons)
+            {
+                if (!isKnown(seed, dimension, kind.id, dungeon[0], dungeon[1]))
+                {
+                    report(mc, kind, seed, dungeon[0], dungeon[1], -1, "jm.fullscreen.search.dungeon_note");
+                    return;
+                }
+            }
+            reportExhausted(mc, kind, seed, dimension);
+            return;
+        }
+
         if ("AE2_METEORITE".equals(kind.id))
         {
             List<RwgLandmarks.Site> sites = RwgLandmarks.ae2Meteorites(seed, fromX, fromZ, radiusChunks());
@@ -275,9 +290,13 @@ public final class StructureSearch
     }
 
     /**
-     * Reports the nearest landmark that was not recorded yet. River junctions are double checked
-     * against the loaded world when possible: RWG2 only builds the platform where the peak sits in
-     * water with air above it, so a dry spot means no landmark was generated there.
+     * Reports the nearest landmark that was not recorded yet.
+     * <p>
+     * Note for future edits: do NOT try to confirm a river junction against the loaded world by
+     * testing {@code world.getBlock(x, 62, z) == water && isAirBlock(x, 65, z)}. Those are the
+     * conditions RWG2 tests <b>before</b> it builds the platform, and the platform it builds fills
+     * exactly those blocks, so every site that really generated fails the check. That mistake cost a
+     * whole round of "radius has nothing" reports.
      */
     private static void reportSites(Minecraft mc, StructureCatalog.Kind kind, long seed, int dimension,
                                     List<RwgLandmarks.Site> sites)
@@ -289,14 +308,9 @@ public final class StructureSearch
             return;
         }
 
-        boolean junction = isRiverJunction(kind.id);
         for (RwgLandmarks.Site site : sites)
         {
             if (isKnown(seed, dimension, kind.id, site.x, site.z))
-            {
-                continue;
-            }
-            if (junction && Boolean.FALSE.equals(junctionPlaced(mc, site.x, site.z)))
             {
                 continue;
             }
@@ -327,28 +341,6 @@ public final class StructureSearch
             return "jm.fullscreen.search.lava_cave_note";
         }
         return null;
-    }
-
-    /**
-     * True / false when the chunk is loaded, null when it is not (prediction only).
-     */
-    private static Boolean junctionPlaced(Minecraft mc, int blockX, int blockZ)
-    {
-        try
-        {
-            if (mc.theWorld == null || !mc.theWorld.getChunkProvider().chunkExists(blockX >> 4, blockZ >> 4))
-            {
-                return null;
-            }
-            net.minecraft.block.Block block = mc.theWorld.getBlock(blockX, 62, blockZ);
-            boolean water = block != null
-                    && block.getMaterial() == net.minecraft.block.material.Material.water;
-            return Boolean.valueOf(water && mc.theWorld.isAirBlock(blockX, 65, blockZ));
-        }
-        catch (Throwable t)
-        {
-            return null;
-        }
     }
 
     private static void report(Minecraft mc, StructureCatalog.Kind kind, long seed, int blockX, int blockZ)

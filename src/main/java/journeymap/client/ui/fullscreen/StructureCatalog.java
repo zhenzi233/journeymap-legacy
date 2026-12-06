@@ -136,7 +136,7 @@ public final class StructureCatalog
         kinds.add(new Kind("DESERT_PYRAMID", "沙漠神殿", "Desert pyramid", 0xE2C173, 0, "主世界", "Overworld", false, true));
         kinds.add(new Kind("JUNGLE_TEMPLE", "丛林神庙", "Jungle temple", 0x63A55F, 0, "主世界", "Overworld", false, true));
         kinds.add(new Kind("WITCH_HUT", "女巫小屋", "Witch hut", 0x7C5C93, 0, "主世界", "Overworld", false, true));
-        kinds.add(new Kind("LOOTGAMES_DUNGEON", "LootGames 地牢", "LootGames dungeon", 0xC69BDB, null, "主世界", "Overworld", false));
+        kinds.add(new Kind("LOOTGAMES_DUNGEON", "LootGames 地牢", "LootGames dungeon", 0xC69BDB, 0, "主世界", "Overworld", true));
         kinds.add(new Kind("LOOTGAMES_DUNGEON_NORMAL", "LootGames 普通地牢", "LootGames normal dungeon", 0xC69BDB, null, "主世界", "Overworld", false));
         kinds.add(new Kind("RWG2_LAVA_CAVE_GAME", "LootGames 熔岩洞室", "LootGames lava cave", 0xE67532, 0, "主世界", "Overworld", true));
         kinds.add(new Kind("RWG2_RIVER_CHAMBER_GAME", "LootGames 河道洞室", "LootGames river chamber", 0x46BBD0, 0, "主世界", "Overworld", true));

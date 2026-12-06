@@ -84,6 +84,7 @@ public final class StructureSearch
         if (kind.absent)
         {
             chat(mc, Constants.getString("jm.fullscreen.search.absent", kind.getName()));
+            chat(mc, Constants.getString(kind.absentNote));
             return;
         }
 
@@ -93,7 +94,10 @@ public final class StructureSearch
             return;
         }
 
-        if (!kind.remote && kind.dimension != null && mc.thePlayer.dimension != kind.dimension.intValue())
+        // Search only from the dimension the structure lives in. Cross dimension searches used to be
+        // allowed for the remote kinds, but a waypoint in a dimension the player is not in is worse
+        // than a plain "wrong dimension" answer, so every dimension bound kind is guarded here.
+        if (kind.dimension != null && mc.thePlayer.dimension != kind.dimension.intValue())
         {
             chat(mc, Constants.getString("jm.fullscreen.search.wrong_dimension", kind.getName(), kind.getDimension()));
             return;
@@ -334,10 +338,11 @@ public final class StructureSearch
     }
 
     /**
-     * Structures that only exist in one dimension (moon dungeons, twilight towers, ...): the search
-     * runs from wherever the player stands, and the waypoint plus the history entry are filed under
-     * the kind's own dimension. The reference point for "nearest" is the player when they are in that
-     * dimension and the origin otherwise, which the chat line spells out.
+     * Structures that only exist in one dimension (moon dungeons, twilight towers, ...). {@link #run}
+     * refuses them outside their own dimension, so by the time this runs the player is always standing
+     * in the target one: everything is measured from the player and the waypoint plus the history
+     * entry are filed under that dimension. The "not here" branch of {@link #reportRemote} is kept as
+     * a safety net in case that guard is ever relaxed again.
      */
     private static void searchRemote(Minecraft mc, StructureCatalog.Kind kind, long seed)
     {

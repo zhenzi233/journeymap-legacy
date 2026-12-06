@@ -62,7 +62,7 @@ public final class StructureSearch
 
         if (kind.dimension != null && mc.thePlayer.dimension != kind.dimension.intValue())
         {
-            chat(mc, Constants.getString("jm.fullscreen.search.overworld_only"));
+            chat(mc, Constants.getString("jm.fullscreen.search.wrong_dimension", kind.getName(), kind.getDimension()));
             return;
         }
 

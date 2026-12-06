@@ -96,7 +96,7 @@ public final class StructureFinder
 
                 net.minecraft.world.biome.BiomeGenBase biome =
                         RwgBiomeSampler.biomeAt(chunkX * 16 + 8, chunkZ * 16 + 8);
-                if (biome != null && matchesTemple(kindId, biome.biomeName))
+                if (biome != null && matchesTemple(kindId, biome))
                 {
                     found.add(new int[]{ chunkX * 16 + 8, chunkZ * 16 + 8 });
                 }
@@ -106,23 +106,31 @@ public final class StructureFinder
         return sortByDistance(found, fromX, fromZ);
     }
 
-    private static boolean matchesTemple(String kindId, String biomeName)
+    /**
+     * Vanilla {@code MapGenScatteredFeature} compares the biome by identity, not by name
+     * ({@code biome == BiomeGenBase.desert}). RWG2 registers its own biome objects, so a location
+     * can look like a jungle while never satisfying that check; testing identity here keeps our
+     * prediction honest instead of pointing at terrain that has no structure.
+     */
+    private static boolean matchesTemple(String kindId, net.minecraft.world.biome.BiomeGenBase biome)
     {
-        if (biomeName == null)
+        if (biome == null)
         {
             return false;
         }
         if ("DESERT_PYRAMID".equals(kindId))
         {
-            return "Desert".equals(biomeName) || "Desert Hills".equals(biomeName);
+            return biome == net.minecraft.world.biome.BiomeGenBase.desert
+                    || biome == net.minecraft.world.biome.BiomeGenBase.desertHills;
         }
         if ("JUNGLE_TEMPLE".equals(kindId))
         {
-            return "Jungle".equals(biomeName) || "Jungle Hills".equals(biomeName);
+            return biome == net.minecraft.world.biome.BiomeGenBase.jungle
+                    || biome == net.minecraft.world.biome.BiomeGenBase.jungleHills;
         }
         if ("WITCH_HUT".equals(kindId))
         {
-            return "Swampland".equals(biomeName);
+            return biome == net.minecraft.world.biome.BiomeGenBase.swampland;
         }
         return false;
     }

@@ -557,4 +557,3 @@ jm.fullscreen.search.remote_note_far=你当前不在%1$s，距离按原点计算
 jm.fullscreen.search.result_candidate=%s（候选）位于 %s, %s（约 %s 格）
 jm.fullscreen.search.remote_result_candidate=%1$s（候选）在%2$s的 %3$s, %4$s（约 %5$s 格）
 jm.fullscreen.search.slime_island_note=区块级候选：岛是悬空的，高度随机（地表上方 50~100 格）、边长 20~32 格，到了坐标往上看
-jm.fullscreen.search.nether_spire_note=候选：只有 10×10 熔岩湖之上、上方还有 30 格空位才会真的生成，y 算不出来；到坐标后往下找熔岩湖

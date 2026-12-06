@@ -313,22 +313,6 @@ public final class StructureSearch
             return;
         }
 
-        if ("AUTOMAGY_NETHER_SPIRE".equals(kind.id))
-        {
-            // The spire is built above a lava lake, so the finder can only give x/z; y stays a hint.
-            List<int[]> spires = AutomagyFinder.netherSpires(seed, fromX, fromZ, radiusChunks());
-            for (int[] spire : spires)
-            {
-                if (!isKnown(seed, dimension, kind.id, spire[0], spire[1]))
-                {
-                    report(mc, kind, seed, spire[0], spire[1], 64);
-                    return;
-                }
-            }
-            reportExhausted(mc, kind, seed, dimension);
-            return;
-        }
-
         if ("AE2_METEORITE".equals(kind.id))
         {
             List<RwgLandmarks.Site> sites = RwgLandmarks.ae2Meteorites(seed, fromX, fromZ, radiusChunks());
@@ -563,10 +547,6 @@ public final class StructureSearch
         if ("TINKERS_SLIME_ISLAND".equals(kindId))
         {
             return "jm.fullscreen.search.slime_island_note";
-        }
-        if ("AUTOMAGY_NETHER_SPIRE".equals(kindId))
-        {
-            return "jm.fullscreen.search.nether_spire_note";
         }
         return null;
     }

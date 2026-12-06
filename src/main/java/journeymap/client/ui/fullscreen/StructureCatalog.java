@@ -216,10 +216,11 @@ public final class StructureCatalog
         kinds.add(new Kind("TINKERS_SLIME_ISLAND", "史莱姆空岛", "Slime island", 0x74CAD3, 0, "主世界", "Overworld", true).asCandidate());
         kinds.add(new Kind("TINKERS_NETHER_SLIME_ISLAND", "下界史莱姆空岛", "Nether slime island", 0xCC824E, null, "下界", "Nether", false, true, false,
                 "jm.fullscreen.structures.absent_note_dim_whitelist"));
-        // Cell level: nextInt(140) == 0 on the chunk stream, then nextInt(6) twice for the offset; the
-        // spire is only built where a 3 layer lava pool with a clear 30 block column exists, which needs
-        // blocks, so the position is a candidate by construction.
-        kinds.add(new Kind("AUTOMAGY_NETHER_SPIRE", "Automagy 下界尖塔", "Automagy Nether spire", 0xD7917E, -1, "下界", "Nether", true).asCandidate());
+        // Withdrawn on 2026-12-06 after a field test. nextInt(140) only decides where the mod *tries*:
+        // the build still waits for a 10x10 lava lake with a clear 30 block column, so most candidates
+        // are empty and the coordinate is worse than useless. The Chunkbase reference has the same
+        // problem. Do not wire this up again unless the terrain test can be reproduced client side.
+        kinds.add(new Kind("AUTOMAGY_NETHER_SPIRE", "Automagy 下界尖塔", "Automagy Nether spire", 0xD7917E, null, "下界", "Nether", false));
         kinds.add(new Kind("AE2_METEORITE", "AE2 陨石", "AE2 meteorite", 0xADA49E, 0, "主世界", "Overworld", true));
         kinds.add(new Kind("ROGUELIKE_DUNGEON", "Roguelike 地牢", "Roguelike dungeon", 0xCAA779, 0, "主世界", "Overworld", true, false, true).asCandidate());
         kinds.add(new Kind("THAUMCRAFT_AURA_NODE", "灵气节点", "Aura node", 0x96D3E6, null, "主世界", "Overworld", false));

@@ -586,4 +586,3 @@ jm.fullscreen.search.remote_note_far=You are not in %1$s, so the distance counts
 jm.fullscreen.search.result_candidate=%s (candidate) at %s, %s (about %s blocks away)
 jm.fullscreen.search.remote_result_candidate=%1$s (candidate) in %2$s at %3$s, %4$s (about %5$s blocks away)
 jm.fullscreen.search.slime_island_note=Chunk level candidate: the island floats 50-100 blocks above the ground and is 20-32 blocks across, so look up when you get there
-jm.fullscreen.search.nether_spire_note=Candidate: it only builds above a 10x10 lava pool with a clear 30 block column, and y is not predictable - find the lava lake below the coordinate

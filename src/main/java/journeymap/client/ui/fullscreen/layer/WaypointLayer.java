@@ -161,17 +161,8 @@ public class WaypointLayer implements LayerDelegate.Layer
             return drawStepList;
         }
 
-        // Check chunk
-        Chunk chunk = mc.theWorld.getChunkFromChunkCoords(blockCoord.x >> 4, blockCoord.z >> 4);
-        int y = -1;
-        if (!chunk.isEmpty())
-        {
-            y = Math.max(1, chunk.getPrecipitationHeight(blockCoord.x & 15, blockCoord.z & 15));
-        }
-
-        // Create waypoint
-        Waypoint waypoint = Waypoint.at(blockCoord.x, y, blockCoord.z, Waypoint.Type.Normal, mc.thePlayer.dimension);
-        UIManager.getInstance().openWaypointEditor(waypoint, true, new Fullscreen()); // TODO: This could be a problem
+        // [zhenzi] double-click waypoint creation was removed; creating one is now done from the
+        // right-click context menu (Fullscreen + ContextMenu), which also handles the surface Y.
 
         return drawStepList;
     }

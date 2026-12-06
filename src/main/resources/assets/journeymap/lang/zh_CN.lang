@@ -486,3 +486,5 @@ key.journeymap.minimap_preset=切换小地图预设样式
 key.journeymap.night=显示黑夜下的地图
 key.journeymap.zoom_in=放大
 key.journeymap.zoom_out=缩小
+jm.fullscreen.context.teleport=传送到此位置
+jm.fullscreen.context.waypoint=创建路径点

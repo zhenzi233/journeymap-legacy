@@ -47,6 +47,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiButton;
 import net.minecraft.client.renderer.RenderHelper;
 import net.minecraft.client.settings.KeyBinding;
+import net.minecraft.world.chunk.Chunk;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.MathHelper;
@@ -78,6 +79,7 @@ public class Fullscreen extends JmUI
     int msx, msy, mx, my;
     Logger logger = Journeymap.getLogger();
     MapChat chat;
+    ContextMenu contextMenu;
     ThemeButton buttonFollow, buttonZoomIn, buttonZoomOut, buttonDay, buttonNight, buttonCaves;
     ThemeToggle buttonTopo;
     ThemeButton buttonAlert, buttonOptions, buttonActions, buttonClose;
@@ -106,6 +108,28 @@ public class Fullscreen extends JmUI
         boolean showCaves = state.isCaveMappingAllowed() && fullMapProperties.showCaves.get();
         gridRenderer.setContext(state.getWorldDir(), state.getMapType(showCaves));
         gridRenderer.setZoom(fullMapProperties.zoomLevel.get());
+        contextMenu = new ContextMenu(new ContextMenu.Listener()
+        {
+            @Override
+            public void onTeleport(int blockX, int blockY, int blockZ)
+            {
+                if (mc.thePlayer == null)
+                {
+                    return;
+                }
+                // [zhenzi] teleport through the vanilla command so this also works on a server
+                mc.thePlayer.sendChatMessage("/tp " + mc.thePlayer.getCommandSenderName() + " "
+                        + blockX + " " + blockY + " " + blockZ);
+                mc.displayGuiScreen(null);
+            }
+
+            @Override
+            public void onCreateWaypoint(int blockX, int blockY, int blockZ, int dimension)
+            {
+                Waypoint waypoint = Waypoint.at(blockX, blockY, blockZ, Waypoint.Type.Normal, dimension);
+                UIManager.getInstance().openWaypointEditor(waypoint, true, new Fullscreen());
+            }
+        });
     }
 
     public static synchronized MapState state()
@@ -123,6 +147,10 @@ public class Fullscreen extends JmUI
     @Override
     public void initGui()
     {
+        if (contextMenu != null)
+        {
+            contextMenu.close();
+        }
         fullMapProperties = JourneymapClient.getFullMapProperties();
         Keyboard.enableRepeatEvents(true);
 
@@ -189,6 +217,12 @@ public class Fullscreen extends JmUI
             {
                 drawHoveringText(tooltip, mx, my, getFontRenderer());
                 RenderHelper.disableStandardItemLighting();
+            }
+
+            // [zhenzi] right-click menu is drawn on top of everything else
+            if (contextMenu != null)
+            {
+                contextMenu.draw(mx, my);
             }
 
         }
@@ -636,6 +670,12 @@ public class Fullscreen extends JmUI
         mx = (Mouse.getEventX() * width) / mc.displayWidth;
         my = height - (Mouse.getEventY() * height) / mc.displayHeight - 1;
 
+        // [zhenzi] swallow the wheel while the context menu is open, zooming under a menu is confusing
+        if (contextMenu != null && contextMenu.isOpen() && Mouse.getEventDWheel() != 0)
+        {
+            return;
+        }
+
         if (Mouse.getEventButtonState())
         {
             mouseClicked(mx, my, Mouse.getEventButton());
@@ -664,6 +704,15 @@ public class Fullscreen extends JmUI
     @Override
     protected void mouseClicked(int mouseX, int mouseY, int mouseButton)
     {
+        // [zhenzi] an open context menu has first claim on every click, inside or outside of it
+        if (contextMenu != null && contextMenu.isOpen())
+        {
+            if (contextMenu.mouseClicked(mouseX, mouseY, mouseButton))
+            {
+                return;
+            }
+        }
+
         if (chat != null && !chat.isHidden())
         {
             chat.mouseClicked(mouseX, mouseY, mouseButton);
@@ -677,9 +726,50 @@ public class Fullscreen extends JmUI
             return;
         }
 
+        // [zhenzi] right click opens the small context menu instead of falling through to the layers
+        if (mouseButton == 1 && (chat == null || chat.isHidden()))
+        {
+            BlockCoordIntPair rightClicked = gridRenderer.getBlockUnderMouse(Mouse.getEventX(), Mouse.getEventY(), mc.displayWidth, mc.displayHeight);
+            if (rightClicked != null)
+            {
+                openContextMenu(mouseX, mouseY, rightClicked);
+                return;
+            }
+        }
+
         // Invoke layer delegate
         BlockCoordIntPair blockCoord = gridRenderer.getBlockUnderMouse(Mouse.getEventX(), Mouse.getEventY(), mc.displayWidth, mc.displayHeight);
         layerDelegate.onMouseClicked(mc, Mouse.getEventX(), Mouse.getEventY(), gridRenderer.getWidth(), gridRenderer.getHeight(), blockCoord, mouseButton);
+    }
+
+    /**
+     * [zhenzi] Opens the right-click menu for the block under the cursor.
+     */
+    private void openContextMenu(int mouseX, int mouseY, BlockCoordIntPair blockCoord)
+    {
+        int dimension = mc.thePlayer == null ? 0 : mc.thePlayer.dimension;
+        int y = getSurfaceY(blockCoord.x, blockCoord.z);
+        contextMenu.open(mouseX, mouseY, blockCoord.x, y, blockCoord.z, dimension, width, height);
+    }
+
+    /**
+     * [zhenzi] Surface height for the clicked column, same rule the old double-click waypoint used.
+     */
+    private int getSurfaceY(int blockX, int blockZ)
+    {
+        try
+        {
+            Chunk chunk = mc.theWorld.getChunkFromChunkCoords(blockX >> 4, blockZ >> 4);
+            if (chunk != null && !chunk.isEmpty())
+            {
+                return Math.max(1, chunk.getPrecipitationHeight(blockX & 15, blockZ & 15));
+            }
+        }
+        catch (Throwable t)
+        {
+            logger.warn("Unable to resolve surface height at {},{}: {}", blockX, blockZ, LogFormatter.toString(t));
+        }
+        return 64;
     }
 
     @Override
@@ -779,6 +869,11 @@ public class Fullscreen extends JmUI
         if (chat != null && !chat.isHidden())
         {
             chat.keyTyped(c, i);
+            return;
+        }
+
+        if (contextMenu != null && contextMenu.keyTyped(c, i))
+        {
             return;
         }
 

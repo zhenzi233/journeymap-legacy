@@ -64,7 +64,9 @@ public class Version implements Comparable<Version>
     {
         try
         {
-            return new Version(parseInt(major), parseInt(minor), parseInt(micro), patch);
+            // [zhenzi] tolerate suffixed version components, e.g. "23-zhenzi" -> micro 23, patch "zhenzi"
+            String versionPatch = Strings.isEmpty(patch) ? suffixOf(micro) : patch;
+            return new Version(parseInt(major), parseInt(minor), parseInt(micro), versionPatch);
         }
         catch (Exception e)
         {
@@ -120,7 +122,22 @@ public class Version implements Comparable<Version>
         {
             return 0;
         }
-        return Integer.parseInt(number);
+        // [zhenzi] only the leading digits are the numeric part; "23-zhenzi" must not blow up
+        String digits = number.replaceAll("[^0-9].*$", "");
+        return digits.isEmpty() ? 0 : Integer.parseInt(digits);
+    }
+
+    /**
+     * [zhenzi] Returns the non-numeric suffix of a version component, without leading separators.
+     */
+    private static String suffixOf(String number)
+    {
+        if (number == null)
+        {
+            return "";
+        }
+        String digits = number.replaceAll("[^0-9].*$", "");
+        return number.substring(digits.length()).replaceAll("^[^0-9A-Za-z]+", "");
     }
 
     /**

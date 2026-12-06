@@ -148,7 +148,8 @@ public class StructurePanel extends JmUI
         int width = listWidth();
         int top = listTop();
         int bottom = listBottom();
-        int hovered = rowAt(mouseX, mouseY);
+        // no row highlight while the history popup owns the mouse: nothing under it is clickable
+        int hovered = historyPopup.isOpen() ? -1 : rowAt(mouseX, mouseY);
 
         // frame
         DrawUtil.drawRectangle(left - 3, top - 3, width + 6, (bottom - top) + 6, 0x000000, 90);

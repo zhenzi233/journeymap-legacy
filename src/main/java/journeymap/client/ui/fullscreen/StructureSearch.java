@@ -298,6 +298,37 @@ public final class StructureSearch
             return;
         }
 
+        if ("TINKERS_SLIME_ISLAND".equals(kind.id))
+        {
+            List<int[]> islands = TinkersFinder.slimeIslands(seed, fromX, fromZ, radiusChunks());
+            for (int[] island : islands)
+            {
+                if (!isKnown(seed, dimension, kind.id, island[0], island[1]))
+                {
+                    report(mc, kind, seed, island[0], island[1]);
+                    return;
+                }
+            }
+            reportExhausted(mc, kind, seed, dimension);
+            return;
+        }
+
+        if ("AUTOMAGY_NETHER_SPIRE".equals(kind.id))
+        {
+            // The spire is built above a lava lake, so the finder can only give x/z; y stays a hint.
+            List<int[]> spires = AutomagyFinder.netherSpires(seed, fromX, fromZ, radiusChunks());
+            for (int[] spire : spires)
+            {
+                if (!isKnown(seed, dimension, kind.id, spire[0], spire[1]))
+                {
+                    report(mc, kind, seed, spire[0], spire[1], 64);
+                    return;
+                }
+            }
+            reportExhausted(mc, kind, seed, dimension);
+            return;
+        }
+
         if ("AE2_METEORITE".equals(kind.id))
         {
             List<RwgLandmarks.Site> sites = RwgLandmarks.ae2Meteorites(seed, fromX, fromZ, radiusChunks());
@@ -429,7 +460,7 @@ public final class StructureSearch
         int distance = StructureFinder.distance(new int[]{ blockX, blockZ }, fromX, fromZ);
 
         Waypoint waypoint = Waypoint.at(blockX, y, blockZ, Waypoint.Type.Normal, dimension);
-        waypoint.setName(kind.getName() + " (" + distance + "m)");
+        waypoint.setName(waypointName(kind, distance));
         waypoint.setColor(kind.color);
         WaypointStore.instance().save(waypoint);
 
@@ -444,7 +475,9 @@ public final class StructureSearch
             }
         }
 
-        chat(mc, Constants.getString("jm.fullscreen.search.remote_result",
+        chat(mc, Constants.getString(kind.candidate
+                        ? "jm.fullscreen.search.remote_result_candidate"
+                        : "jm.fullscreen.search.remote_result",
                 kind.getName(), kind.getDimension(), blockX, blockZ, distance));
     }
 
@@ -527,6 +560,14 @@ public final class StructureSearch
         {
             return "jm.fullscreen.search.mars_cavern_note";
         }
+        if ("TINKERS_SLIME_ISLAND".equals(kindId))
+        {
+            return "jm.fullscreen.search.slime_island_note";
+        }
+        if ("AUTOMAGY_NETHER_SPIRE".equals(kindId))
+        {
+            return "jm.fullscreen.search.nether_spire_note";
+        }
         return null;
     }
 
@@ -552,7 +593,7 @@ public final class StructureSearch
         int dimension = mc.thePlayer.dimension;
 
         Waypoint waypoint = Waypoint.at(blockX, y, blockZ, Waypoint.Type.Normal, dimension);
-        waypoint.setName(kind.getName() + " (" + distance + "m)");
+        waypoint.setName(waypointName(kind, distance));
         waypoint.setColor(kind.color);
         WaypointStore.instance().save(waypoint);
 
@@ -568,7 +609,22 @@ public final class StructureSearch
 
         // One chat line per hit: the explanations live in the panel tooltip (see noteKeyFor), so a
         // series of clicks does not fill the chat window.
-        chat(mc, Constants.getString("jm.fullscreen.search.result", kind.getName(), blockX, blockZ, distance));
+        chat(mc, Constants.getString(kind.candidate
+                        ? "jm.fullscreen.search.result_candidate"
+                        : "jm.fullscreen.search.result",
+                kind.getName(), blockX, blockZ, distance));
+    }
+
+    /**
+     * Waypoint label. Candidates say so, because the point is the cell origin the finder could prove
+     * and the structure itself may be a few dozen blocks away.
+     */
+    private static String waypointName(StructureCatalog.Kind kind, int distance)
+    {
+        String name = kind.getName() + " (" + distance + "m)";
+        return kind.candidate
+                ? name + Constants.getString("jm.fullscreen.structures.candidate_suffix")
+                : name;
     }
 
     private static boolean isKnown(long seed, int dimension, String kindId, int blockX, int blockZ)

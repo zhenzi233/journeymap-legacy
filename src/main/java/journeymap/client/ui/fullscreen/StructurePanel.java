@@ -67,11 +67,6 @@ public class StructurePanel extends JmUI
             @Override
             public int compare(StructureCatalog.Kind left, StructureCatalog.Kind right)
             {
-                if (sortMode == SORT_NAME && left.supported != right.supported)
-                {
-                    return left.supported ? -1 : 1;
-                }
-
                 if (sortMode == SORT_DIMENSION)
                 {
                     int byDimension = collator.compare(left.getDimension(), right.getDimension());
@@ -79,6 +74,12 @@ public class StructurePanel extends JmUI
                     {
                         return byDimension;
                     }
+                }
+
+                int byRank = StructureCatalog.rank(left) - StructureCatalog.rank(right);
+                if (byRank != 0)
+                {
+                    return byRank;
                 }
 
                 return collator.compare(left.getName(), right.getName());
@@ -290,6 +291,11 @@ public class StructurePanel extends JmUI
                     lines.add(net.minecraft.util.EnumChatFormatting.GRAY
                             + Constants.getString(hoveredKind.absentNote));
                 }
+                else if (hoveredKind.candidate && noteKey == null)
+                {
+                    lines.add(net.minecraft.util.EnumChatFormatting.GRAY
+                            + Constants.getString("jm.fullscreen.structures.candidate_note"));
+                }
                 drawHoveringText(lines, mouseX, mouseY, getFontRenderer());
             }
         }
@@ -326,7 +332,7 @@ public class StructurePanel extends JmUI
             DrawUtil.drawRectangle(left + 4, y + 5, 8, 8, kind.color, 255);
             DrawUtil.drawRectangle(left + 4, y + 5, 8, 1, 0x000000, 120);
 
-            int textColor = kind.supported ? 0xFFFFFF : (kind.absent ? 0x9C7878 : 0x8B8B8B);
+            int textColor = nameColor(kind);
             String name = kind.getName();
             if (kind.absent)
             {
@@ -335,12 +341,9 @@ public class StructurePanel extends JmUI
             }
             fontRendererObj.drawStringWithShadow(name, left + 18, y + 5, textColor);
 
-            String tag = Constants.getString(kind.absent
-                    ? "jm.fullscreen.structures.absent"
-                    : kind.supported ? "jm.fullscreen.structures.supported" : "jm.fullscreen.structures.unsupported");
+            String tag = Constants.getString(tagKey(kind));
             int tagWidth = fontRendererObj.getStringWidth(tag);
-            fontRendererObj.drawStringWithShadow(tag, left + width - tagWidth - 6, y + 5,
-                    kind.supported ? 0x55FF55 : (kind.absent ? 0xC07070 : 0x777777));
+            fontRendererObj.drawStringWithShadow(tag, left + width - tagWidth - 6, y + 5, tagColor(kind));
 
             if (kind.supported)
             {
@@ -357,8 +360,12 @@ public class StructurePanel extends JmUI
             }
         }
 
-        String count = Constants.getString("jm.fullscreen.structures.count",
-                StructureCatalog.supportedCount(), kinds.size());
+        int candidates = StructureCatalog.candidateCount();
+        String count = candidates > 0
+                ? Constants.getString("jm.fullscreen.structures.count_candidate",
+                        StructureCatalog.supportedCount(), kinds.size(), candidates)
+                : Constants.getString("jm.fullscreen.structures.count",
+                        StructureCatalog.supportedCount(), kinds.size());
         count = count + "  " + Constants.getString(RwgBiomeSampler.available()
                 ? "jm.fullscreen.structures.sampler.on"
                 : "jm.fullscreen.structures.sampler.off");
@@ -423,7 +430,7 @@ public class StructurePanel extends JmUI
             return null;
         }
 
-        String tag = Constants.getString("jm.fullscreen.structures.supported");
+        String tag = Constants.getString(tagKey(kind));
         String label = historyLabel(kind);
         int chipWidth = fontRendererObj.getStringWidth(label) + 10;
         int right = listLeft() + listWidth() - fontRendererObj.getStringWidth(tag) - 14;
@@ -468,6 +475,47 @@ public class StructurePanel extends JmUI
         }
 
         return parts;
+    }
+
+    /** Tag shown on the right of a row. */
+    private static String tagKey(StructureCatalog.Kind kind)
+    {
+        if (kind.absent)
+        {
+            return "jm.fullscreen.structures.absent";
+        }
+        if (!kind.supported)
+        {
+            return "jm.fullscreen.structures.unsupported";
+        }
+        return kind.candidate ? "jm.fullscreen.structures.candidate" : "jm.fullscreen.structures.supported";
+    }
+
+    private static int tagColor(StructureCatalog.Kind kind)
+    {
+        if (kind.absent)
+        {
+            return 0xC07070;
+        }
+        if (!kind.supported)
+        {
+            return 0x777777;
+        }
+        return kind.candidate ? 0xFFAA00 : 0x55FF55;
+    }
+
+    /** Name colour; candidates get a warm tint so they do not read like an exact hit. */
+    private static int nameColor(StructureCatalog.Kind kind)
+    {
+        if (kind.absent)
+        {
+            return 0x9C7878;
+        }
+        if (!kind.supported)
+        {
+            return 0x8B8B8B;
+        }
+        return kind.candidate ? 0xFFD9A0 : 0xFFFFFF;
     }
 
     private String historyLabel(StructureCatalog.Kind kind)

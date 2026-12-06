@@ -20,6 +20,10 @@ import journeymap.client.Constants;
  * external tool uses. Only {@link Kind#supported} entries have a finder wired up in
  * {@link StructureSearch}; the rest are listed as a roadmap and are greyed out in the UI.
  * <p>
+ * Four states, not three: {@code supported} means a finder is wired up, {@code candidate} means the
+ * finder only resolves the cell origin (the structure itself may sit a few dozen blocks away),
+ * {@code absent} means the pack never generates it, and everything else has no finder yet.
+ * <p>
  * Adding support for a kind is a two step change: flip its supported flag here, then handle
  * its id in {@link StructureSearch#searchWithSeed}.
  * <p>
@@ -59,6 +63,13 @@ public final class StructureCatalog
          * filed under that dimension.
          */
         public final boolean remote;
+        /**
+         * The finder works, but what it returns is a cell origin rather than the structure itself:
+         * Roguelike scatters 40-100 blocks from its origin, a slime island fills its chunk from the
+         * corner, a nether spire only appears above a lava lake. Candidates stay searchable - the
+         * panel tags the row and the waypoint says "candidate" instead of promising an exact hit.
+         */
+        public final boolean candidate;
         /** Translation key explaining why an {@link #absent} kind never generates. */
         public final String absentNote;
 
@@ -85,6 +96,14 @@ public final class StructureCatalog
              String dimZh, String dimEn, boolean supported, boolean absent, boolean remote,
              String absentNote)
         {
+            this(id, nameZh, nameEn, color, dimension, dimZh, dimEn, supported, absent, remote,
+                    absentNote, false);
+        }
+
+        Kind(String id, String nameZh, String nameEn, int color, Integer dimension,
+             String dimZh, String dimEn, boolean supported, boolean absent, boolean remote,
+             String absentNote, boolean candidate)
+        {
             this.id = id;
             this.nameZh = nameZh;
             this.nameEn = nameEn;
@@ -96,6 +115,17 @@ public final class StructureCatalog
             this.absent = absent;
             this.remote = remote;
             this.absentNote = absentNote;
+            this.candidate = candidate;
+        }
+
+        /**
+         * Copy of this entry tagged as a candidate. Used at catalog build time so the nine Roguelike
+         * rows and the two cell level finders read the same way as every other entry.
+         */
+        Kind asCandidate()
+        {
+            return new Kind(id, nameZh, nameEn, color, dimension, dimZh, dimEn, supported, absent,
+                    remote, absentNote, true);
         }
 
         /**
@@ -181,12 +211,17 @@ public final class StructureCatalog
         kinds.add(new Kind("RWG2_NETHER_PORTAL", "天然下界传送门", "Natural Nether portal", 0xBC83D4, 0, "主世界", "Overworld", true));
         kinds.add(new Kind("RWG2_UNLIT_TWILIGHT_PORTAL", "未激活暮色传送池", "Unlit Twilight portal pool", 0xF1D055, 0, "主世界", "Overworld", true));
         kinds.add(new Kind("RWG2_TWILIGHT_PORTAL", "天然暮色传送门", "Natural Twilight portal", 0x7ACB9E, 0, "主世界", "Overworld", true));
-        kinds.add(new Kind("TINKERS_SLIME_ISLAND", "史莱姆空岛", "Slime island", 0x74CAD3, null, "主世界", "Overworld", false));
+        // Chunk level: SlimeIslandGen rolls random.nextInt(8000) == 0 on the chunk's FML stream and
+        // then fills the chunk corner outward. Tinkers' config whitelist allows dimension 0 only.
+        kinds.add(new Kind("TINKERS_SLIME_ISLAND", "史莱姆空岛", "Slime island", 0x74CAD3, 0, "主世界", "Overworld", true).asCandidate());
         kinds.add(new Kind("TINKERS_NETHER_SLIME_ISLAND", "下界史莱姆空岛", "Nether slime island", 0xCC824E, null, "下界", "Nether", false, true, false,
                 "jm.fullscreen.structures.absent_note_dim_whitelist"));
-        kinds.add(new Kind("AUTOMAGY_NETHER_SPIRE", "Automagy 下界尖塔", "Automagy Nether spire", 0xD7917E, null, "下界", "Nether", false));
+        // Cell level: nextInt(140) == 0 on the chunk stream, then nextInt(6) twice for the offset; the
+        // spire is only built where a 3 layer lava pool with a clear 30 block column exists, which needs
+        // blocks, so the position is a candidate by construction.
+        kinds.add(new Kind("AUTOMAGY_NETHER_SPIRE", "Automagy 下界尖塔", "Automagy Nether spire", 0xD7917E, -1, "下界", "Nether", true).asCandidate());
         kinds.add(new Kind("AE2_METEORITE", "AE2 陨石", "AE2 meteorite", 0xADA49E, 0, "主世界", "Overworld", true));
-        kinds.add(new Kind("ROGUELIKE_DUNGEON", "Roguelike 地牢", "Roguelike dungeon", 0xCAA779, 0, "主世界", "Overworld", true, false, true));
+        kinds.add(new Kind("ROGUELIKE_DUNGEON", "Roguelike 地牢", "Roguelike dungeon", 0xCAA779, 0, "主世界", "Overworld", true, false, true).asCandidate());
         kinds.add(new Kind("THAUMCRAFT_AURA_NODE", "灵气节点", "Aura node", 0x96D3E6, null, "主世界", "Overworld", false));
         kinds.add(new Kind("THAUMCRAFT_ELDRITCH_ALTAR", "邪术祭坛", "Eldritch altar", 0xB290D8, null, "主世界", "Overworld", false));
         kinds.add(new Kind("MARS_CAVERN", "火星洞穴", "Mars cavern", 0xDFA58A, 29, "火星", "Mars", true, false, true));
@@ -216,26 +251,22 @@ public final class StructureCatalog
         kinds.add(new Kind("TWILIGHT_TROLL_LAIR", "巨魔洞窟", "Troll Lair", 0xB8C785, 7, "暮色森林", "Twilight Forest", true, false, true));
         kinds.add(new Kind("TWILIGHT_FINAL_CASTLE", "最终城堡", "Final Castle", 0xB8C785, 7, "暮色森林", "Twilight Forest", true, false, true));
         kinds.add(new Kind("TWILIGHT_MUSHROOM_TOWER", "蘑菇塔", "Mushroom Tower", 0xB8C785, 7, "暮色森林", "Twilight Forest", true, false, true));
-        kinds.add(new Kind("ROGUELIKE_DUNGEON_DESERT", "Roguelike 地牢－沙漠", "Roguelike dungeon — Desert", 0xCAA779, 0, "主世界", "Overworld", true, false, true));
-        kinds.add(new Kind("ROGUELIKE_DUNGEON_FOREST", "Roguelike 地牢－森林", "Roguelike dungeon — Forest", 0xCAA779, 0, "主世界", "Overworld", true, false, true));
-        kinds.add(new Kind("ROGUELIKE_DUNGEON_ICE", "Roguelike 地牢－冰原", "Roguelike dungeon — Ice", 0xCAA779, 0, "主世界", "Overworld", true, false, true));
-        kinds.add(new Kind("ROGUELIKE_DUNGEON_JUNGLE", "Roguelike 地牢－丛林", "Roguelike dungeon — Jungle", 0xCAA779, 0, "主世界", "Overworld", true, false, true));
-        kinds.add(new Kind("ROGUELIKE_DUNGEON_MESA", "Roguelike 地牢－恶地", "Roguelike dungeon — Mesa", 0xCAA779, 0, "主世界", "Overworld", true, false, true));
-        kinds.add(new Kind("ROGUELIKE_DUNGEON_MOUNTAIN", "Roguelike 地牢－山地", "Roguelike dungeon — Mountain", 0xCAA779, 0, "主世界", "Overworld", true, false, true));
-        kinds.add(new Kind("ROGUELIKE_DUNGEON_PLAINS", "Roguelike 地牢－平原", "Roguelike dungeon — Plains", 0xCAA779, 0, "主世界", "Overworld", true, false, true));
-        kinds.add(new Kind("ROGUELIKE_DUNGEON_SWAMP", "Roguelike 地牢－沼泽", "Roguelike dungeon — Swamp", 0xCAA779, 0, "主世界", "Overworld", true, false, true));
+        kinds.add(new Kind("ROGUELIKE_DUNGEON_DESERT", "Roguelike 地牢－沙漠", "Roguelike dungeon — Desert", 0xCAA779, 0, "主世界", "Overworld", true, false, true).asCandidate());
+        kinds.add(new Kind("ROGUELIKE_DUNGEON_FOREST", "Roguelike 地牢－森林", "Roguelike dungeon — Forest", 0xCAA779, 0, "主世界", "Overworld", true, false, true).asCandidate());
+        kinds.add(new Kind("ROGUELIKE_DUNGEON_ICE", "Roguelike 地牢－冰原", "Roguelike dungeon — Ice", 0xCAA779, 0, "主世界", "Overworld", true, false, true).asCandidate());
+        kinds.add(new Kind("ROGUELIKE_DUNGEON_JUNGLE", "Roguelike 地牢－丛林", "Roguelike dungeon — Jungle", 0xCAA779, 0, "主世界", "Overworld", true, false, true).asCandidate());
+        kinds.add(new Kind("ROGUELIKE_DUNGEON_MESA", "Roguelike 地牢－恶地", "Roguelike dungeon — Mesa", 0xCAA779, 0, "主世界", "Overworld", true, false, true).asCandidate());
+        kinds.add(new Kind("ROGUELIKE_DUNGEON_MOUNTAIN", "Roguelike 地牢－山地", "Roguelike dungeon — Mountain", 0xCAA779, 0, "主世界", "Overworld", true, false, true).asCandidate());
+        kinds.add(new Kind("ROGUELIKE_DUNGEON_PLAINS", "Roguelike 地牢－平原", "Roguelike dungeon — Plains", 0xCAA779, 0, "主世界", "Overworld", true, false, true).asCandidate());
+        kinds.add(new Kind("ROGUELIKE_DUNGEON_SWAMP", "Roguelike 地牢－沼泽", "Roguelike dungeon — Swamp", 0xCAA779, 0, "主世界", "Overworld", true, false, true).asCandidate());
 
-        // supported kinds first, catalog order otherwise
+        // exact entries first, then candidates, then the ones without a finder, dead last
         Collections.sort(kinds, new Comparator<Kind>()
         {
             @Override
             public int compare(Kind left, Kind right)
             {
-                if (left.supported != right.supported)
-                {
-                    return left.supported ? -1 : 1;
-                }
-                return 0;
+                return rank(left) - rank(right);
             }
         });
 
@@ -269,12 +300,43 @@ public final class StructureCatalog
         return kind.remote && kind.dimension != null ? kind.dimension.intValue() : playerDimension;
     }
 
+    /**
+     * Sort rank of one kind: 0 exact, 1 candidate, 2 no finder, 3 never generated. Keeping the dead
+     * rows at the bottom means the list opens on things the player can actually click.
+     */
+    public static int rank(Kind kind)
+    {
+        if (kind.absent)
+        {
+            return 3;
+        }
+        if (!kind.supported)
+        {
+            return 2;
+        }
+        return kind.candidate ? 1 : 0;
+    }
+
     public static int supportedCount()
     {
         int count = 0;
         for (Kind kind : ALL)
         {
             if (kind.supported)
+            {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    /** How many of the supported kinds are only cell level predictions. */
+    public static int candidateCount()
+    {
+        int count = 0;
+        for (Kind kind : ALL)
+        {
+            if (kind.supported && kind.candidate)
             {
                 count++;
             }

@@ -153,10 +153,7 @@ public final class RoguelikeFinder
     /** {@code GameRegistry.generateWorld}: a fresh stream per generator, seeded from the chunk. */
     private static Random chunkRandom(long seed, int chunkX, int chunkZ)
     {
-        Random seeder = new Random(seed);
-        long xSeed = seeder.nextLong() >> 3;
-        long zSeed = seeder.nextLong() >> 3;
-        return new Random((xSeed * (long) chunkX + zSeed * (long) chunkZ) ^ seed);
+        return ChunkSeedRandom.forChunk(seed, chunkX, chunkZ);
     }
 
     /** The four types {@code Dungeon.validLocation} rejects out of hand. */

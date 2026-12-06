@@ -235,15 +235,142 @@ public final class StructureSearch
             return;
         }
 
+        if ("AE2_METEORITE".equals(kind.id))
+        {
+            List<RwgLandmarks.Site> sites = RwgLandmarks.ae2Meteorites(seed, fromX, fromZ, radiusChunks());
+            reportSites(mc, kind, seed, dimension, sites);
+            return;
+        }
+
+        if ("RWG2_LAVA_CAVE_GAME".equals(kind.id) || "RWG2_NETHER_PORTAL".equals(kind.id))
+        {
+            if (!RwgLandmarks.available())
+            {
+                chat(mc, Constants.getString("jm.fullscreen.search.landmarks_unavailable", kind.getName()));
+                return;
+            }
+            String wanted = "RWG2_NETHER_PORTAL".equals(kind.id) ? RwgLandmarks.NETHER_PORTAL : RwgLandmarks.LAVA_PUZZLE;
+            List<RwgLandmarks.Site> sites = RwgLandmarks.lavaCaves(seed, fromX, fromZ, radiusChunks(), wanted);
+            reportSites(mc, kind, seed, dimension, sites);
+            return;
+        }
+
+        if ("RWG2_RIVER_CHAMBER_GAME".equals(kind.id) || "RWG2_TWILIGHT_PORTAL".equals(kind.id)
+                || "RWG2_UNLIT_TWILIGHT_PORTAL".equals(kind.id))
+        {
+            if (!RwgLandmarks.available())
+            {
+                chat(mc, Constants.getString("jm.fullscreen.search.landmarks_unavailable", kind.getName()));
+                return;
+            }
+            String wanted = "RWG2_TWILIGHT_PORTAL".equals(kind.id) ? RwgLandmarks.LIT_PORTAL
+                    : "RWG2_UNLIT_TWILIGHT_PORTAL".equals(kind.id) ? RwgLandmarks.UNLIT_PORTAL
+                    : RwgLandmarks.RIVER_PUZZLE;
+            List<RwgLandmarks.Site> sites = RwgLandmarks.riverJunctions(seed, fromX, fromZ, radiusChunks(), wanted);
+            reportSites(mc, kind, seed, dimension, sites);
+            return;
+        }
+
         chat(mc, Constants.getString("jm.fullscreen.structures.unsupported_hint", kind.getName()));
+    }
+
+    /**
+     * Reports the nearest landmark that was not recorded yet. River junctions are double checked
+     * against the loaded world when possible: RWG2 only builds the platform where the peak sits in
+     * water with air above it, so a dry spot means no landmark was generated there.
+     */
+    private static void reportSites(Minecraft mc, StructureCatalog.Kind kind, long seed, int dimension,
+                                    List<RwgLandmarks.Site> sites)
+    {
+        if (sites.isEmpty() && !RwgBiomeSampler.isContinental())
+        {
+            // RWG2 only places landmark volcanoes / lava caves on its continental world type.
+            chat(mc, Constants.getString("jm.fullscreen.search.not_continental", kind.getName()));
+            return;
+        }
+
+        boolean junction = isRiverJunction(kind.id);
+        for (RwgLandmarks.Site site : sites)
+        {
+            if (isKnown(seed, dimension, kind.id, site.x, site.z))
+            {
+                continue;
+            }
+            if (junction && Boolean.FALSE.equals(junctionPlaced(mc, site.x, site.z)))
+            {
+                continue;
+            }
+            report(mc, kind, seed, site.x, site.z, site.y, noteKey(kind.id));
+            return;
+        }
+        reportExhausted(mc, kind, seed, dimension);
+    }
+
+    private static boolean isRiverJunction(String kindId)
+    {
+        return "RWG2_RIVER_CHAMBER_GAME".equals(kindId) || "RWG2_TWILIGHT_PORTAL".equals(kindId)
+                || "RWG2_UNLIT_TWILIGHT_PORTAL".equals(kindId);
+    }
+
+    private static String noteKey(String kindId)
+    {
+        if ("AE2_METEORITE".equals(kindId))
+        {
+            return "jm.fullscreen.search.meteor_note";
+        }
+        if (isRiverJunction(kindId))
+        {
+            return "jm.fullscreen.search.junction_note";
+        }
+        if ("RWG2_LAVA_CAVE_GAME".equals(kindId) || "RWG2_NETHER_PORTAL".equals(kindId))
+        {
+            return "jm.fullscreen.search.lava_cave_note";
+        }
+        return null;
+    }
+
+    /**
+     * True / false when the chunk is loaded, null when it is not (prediction only).
+     */
+    private static Boolean junctionPlaced(Minecraft mc, int blockX, int blockZ)
+    {
+        try
+        {
+            if (mc.theWorld == null || !mc.theWorld.getChunkProvider().chunkExists(blockX >> 4, blockZ >> 4))
+            {
+                return null;
+            }
+            net.minecraft.block.Block block = mc.theWorld.getBlock(blockX, 62, blockZ);
+            boolean water = block != null
+                    && block.getMaterial() == net.minecraft.block.material.Material.water;
+            return Boolean.valueOf(water && mc.theWorld.isAirBlock(blockX, 65, blockZ));
+        }
+        catch (Throwable t)
+        {
+            return null;
+        }
     }
 
     private static void report(Minecraft mc, StructureCatalog.Kind kind, long seed, int blockX, int blockZ)
     {
+        report(mc, kind, seed, blockX, blockZ, -1, null);
+    }
+
+    /**
+     * @param knownY block height the prediction already knows, or -1 to use the surface
+     * @param note   translation key of an extra chat line, or null
+     */
+    private static void report(Minecraft mc, StructureCatalog.Kind kind, long seed, int blockX, int blockZ,
+                               int knownY, String note)
+    {
+        if (mc.thePlayer == null)
+        {
+            return;
+        }
         int fromX = MathHelper.floor_double(mc.thePlayer.posX);
         int fromZ = MathHelper.floor_double(mc.thePlayer.posZ);
         int distance = StructureFinder.distance(new int[]{ blockX, blockZ }, fromX, fromZ);
-        int y = surfaceY(mc, blockX, blockZ);
+        int y = knownY >= 0 ? knownY : surfaceY(mc, blockX, blockZ);
         int dimension = mc.thePlayer.dimension;
 
         Waypoint waypoint = Waypoint.at(blockX, y, blockZ, Waypoint.Type.Normal, dimension);
@@ -258,6 +385,11 @@ public final class StructureSearch
         if ("NETHER_FORTRESS".equals(kind.id))
         {
             chat(mc, Constants.getString("jm.fullscreen.search.approximate"));
+        }
+
+        if (note != null)
+        {
+            chat(mc, Constants.getString(note));
         }
     }
 

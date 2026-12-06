@@ -221,6 +221,24 @@ public final class RwgBiomeSampler
     }
 
     /**
+     * True when the current world uses RWG2's continental world type, which is the only one that
+     * places landmark volcanoes, lava caves and river junctions.
+     */
+    public static boolean isContinental()
+    {
+        return isContinentalWorld(Minecraft.getMinecraft());
+    }
+
+    /**
+     * Package private accessor so {@link RwgLandmarks} reuses the manager instance built here
+     * (constructing a ChunkManagerRealistic allocates its noise fields and is worth caching).
+     */
+    static Object managerForLandmarks()
+    {
+        return manager();
+    }
+
+    /**
      * RWG2 ships two world types ("RWG2" and "RWG2_CONTINENTS"); the flag has to match the world.
      */
     private static boolean isContinentalWorld(Minecraft mc)

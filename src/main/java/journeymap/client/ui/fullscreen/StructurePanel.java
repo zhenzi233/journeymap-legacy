@@ -218,10 +218,19 @@ public class StructurePanel extends JmUI
         super.handleMouseInput();
 
         int wheel = Mouse.getEventDWheel();
-        if (wheel != 0)
+        if (wheel == 0)
         {
-            scrollRow = clamp(scrollRow - Integer.signum(wheel) * 2, 0, maxScroll());
+            return;
         }
+
+        // while the history popup is up the wheel belongs to it, the panel stays put
+        if (historyPopup.isOpen())
+        {
+            historyPopup.scroll(wheel);
+            return;
+        }
+
+        scrollRow = clamp(scrollRow - Integer.signum(wheel) * 2, 0, maxScroll());
     }
 
     private static int clamp(int value, int min, int max)

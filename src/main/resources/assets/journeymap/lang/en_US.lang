@@ -546,3 +546,4 @@ jm.fullscreen.structures.clear=Clear
 jm.fullscreen.structures.clear.confirm=Clear?
 jm.fullscreen.structures.cleared=Cleared the %s history
 jm.fullscreen.structures.limit=limit %s
+jm.fullscreen.structures.scroll_position=%s-%s / %s

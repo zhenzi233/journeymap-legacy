@@ -21,14 +21,15 @@ import org.lwjgl.input.Keyboard;
  * [zhenzi] Small floating list of the structures already reported for one kind.
  * <p>
  * Sits on top of the structure panel, one row per found position; clicking a row teleports there
- * (subject to the same permission /tp needs). Closing it never closes the panel underneath.
+ * (subject to the same permission /tp needs). The wheel scrolls this list only — the panel below
+ * ignores it while the popup is open. Closing it never closes the panel underneath.
  */
 public class StructureHistoryPopup
 {
     private static final int ROW_HEIGHT = 18;
     private static final int PAD = 6;
     private static final int MIN_WIDTH = 220;
-    private static final int MAX_ROWS = 12;
+    private static final int VISIBLE_ROWS = 10;
 
     private final Minecraft mc = ForgeHelper.INSTANCE.getClient();
     private final FontRenderer fr = ForgeHelper.INSTANCE.getFontRenderer();
@@ -40,6 +41,8 @@ public class StructureHistoryPopup
     private int dimension;
     private String kindId;
     private boolean clearArmed;
+    private int scrollRow;
+
     private final List<String> rows = new ArrayList<String>();
     private final List<StructureHistory.Entry> entries = new ArrayList<StructureHistory.Entry>();
     private boolean permitted;
@@ -64,23 +67,17 @@ public class StructureHistoryPopup
         this.dimension = dimension;
         this.kindId = kindId;
         this.clearArmed = false;
+        this.scrollRow = 0;
         permitted = CmdTeleportWaypoint.isPermitted(mc);
 
         int fromX = mc.thePlayer == null ? 0 : MathHelper.floor_double(mc.thePlayer.posX);
         int fromZ = mc.thePlayer == null ? 0 : MathHelper.floor_double(mc.thePlayer.posZ);
 
-        int shown = 0;
         for (StructureHistory.Entry entry : found)
         {
-            if (shown >= MAX_ROWS)
-            {
-                rows.add(Constants.getString("jm.fullscreen.structures.more", found.size() - MAX_ROWS));
-                break;
-            }
             int distance = StructureFinder.distance(new int[]{ entry.x, entry.z }, fromX, fromZ);
             rows.add(entry.x + ", " + entry.z + "   " + distance + "m");
             entries.add(entry);
-            shown++;
         }
 
         width = MIN_WIDTH;
@@ -91,7 +88,7 @@ public class StructureHistoryPopup
         }
         width = Math.min(width, Math.max(160, screenWidth - 20));
 
-        height = (PAD * 2) + 12 + (ROW_HEIGHT * (rows.size() + 1));
+        height = (PAD * 2) + 12 + (ROW_HEIGHT * (visibleRows() + 1));
 
         this.x = anchorX;
         this.y = anchorY;
@@ -109,6 +106,28 @@ public class StructureHistoryPopup
         this.open = true;
     }
 
+    private int visibleRows()
+    {
+        return Math.min(entries.size(), VISIBLE_ROWS);
+    }
+
+    private int maxScroll()
+    {
+        return Math.max(0, entries.size() - VISIBLE_ROWS);
+    }
+
+    /**
+     * Wheel while the popup is open; the panel below stops scrolling for the same event.
+     */
+    public void scroll(int wheelDelta)
+    {
+        if (!open || wheelDelta == 0)
+        {
+            return;
+        }
+        scrollRow = Math.max(0, Math.min(maxScroll(), scrollRow - Integer.signum(wheelDelta)));
+    }
+
     public void draw(int mouseX, int mouseY)
     {
         if (!open)
@@ -124,35 +143,51 @@ public class StructureHistoryPopup
 
         int rowTop = y + PAD + 14;
         int hovered = rowAt(mouseX, mouseY);
+        int visible = visibleRows();
 
-        for (int i = 0; i < rows.size(); i++)
+        for (int i = 0; i < visible; i++)
         {
-            int rowY = rowTop + (i * ROW_HEIGHT);
-            boolean isEntry = i < entries.size();
+            int index = scrollRow + i;
+            if (index >= entries.size())
+            {
+                break;
+            }
 
-            if (i == hovered && isEntry)
+            int rowY = rowTop + (i * ROW_HEIGHT);
+
+            if (index == hovered)
             {
                 DrawUtil.drawRectangle(x + PAD, rowY, width - (PAD * 2), ROW_HEIGHT - 1, 0xFFFFFF, 40);
             }
 
-            int color = isEntry && permitted ? 0xFFFFFF : 0x909090;
-            fr.drawStringWithShadow(rows.get(i), x + PAD + 2, rowY + 5, color);
+            int color = permitted ? 0xFFFFFF : 0x909090;
+            fr.drawStringWithShadow(rows.get(index), x + PAD + 2, rowY + 5, color);
 
-            if (isEntry)
-            {
-                String action = Constants.getString(permitted
-                        ? "jm.fullscreen.structures.teleport"
-                        : "jm.fullscreen.structures.locked");
-                int actionWidth = fr.getStringWidth(action);
-                fr.drawStringWithShadow(action, x + width - PAD - actionWidth, rowY + 5,
-                        permitted ? 0x55FF55 : 0x666666);
-            }
+            String action = Constants.getString(permitted
+                    ? "jm.fullscreen.structures.teleport"
+                    : "jm.fullscreen.structures.locked");
+            int actionWidth = fr.getStringWidth(action);
+            fr.drawStringWithShadow(action, x + width - PAD - actionWidth, rowY + 5,
+                    permitted ? 0x55FF55 : 0x666666);
         }
 
-        // footer: cap hint on the left, clear button on the right
+        drawFooter();
+    }
+
+    private void drawFooter()
+    {
         int footerY = y + height - ROW_HEIGHT - (PAD / 2);
+
         String limit = Constants.getString("jm.fullscreen.structures.limit", StructureHistory.MAX_PER_KIND);
         fr.drawStringWithShadow(limit, x + PAD + 2, footerY + 5, 0x808080);
+
+        if (maxScroll() > 0)
+        {
+            String position = Constants.getString("jm.fullscreen.structures.scroll_position",
+                    scrollRow + 1, Math.min(entries.size(), scrollRow + VISIBLE_ROWS), entries.size());
+            int positionWidth = fr.getStringWidth(position);
+            fr.drawStringWithShadow(position, x + (width - positionWidth) / 2, footerY + 5, 0xA0A0A0);
+        }
 
         String clear = Constants.getString(clearArmed
                 ? "jm.fullscreen.structures.clear.confirm"
@@ -185,8 +220,14 @@ public class StructureHistoryPopup
             return -1;
         }
 
-        int index = (mouseY - rowTop) / ROW_HEIGHT;
-        return index >= 0 && index < rows.size() ? index : -1;
+        int slot = (mouseY - rowTop) / ROW_HEIGHT;
+        if (slot < 0 || slot >= visibleRows())
+        {
+            return -1;
+        }
+
+        int index = scrollRow + slot;
+        return index < entries.size() ? index : -1;
     }
 
     /**
@@ -227,7 +268,7 @@ public class StructureHistoryPopup
         }
 
         int index = rowAt(mouseX, mouseY);
-        if (mouseButton == 0 && index >= 0 && index < entries.size())
+        if (mouseButton == 0 && index >= 0)
         {
             StructureHistory.Entry entry = entries.get(index);
             close();

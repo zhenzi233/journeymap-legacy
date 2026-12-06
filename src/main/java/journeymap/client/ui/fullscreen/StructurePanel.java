@@ -5,8 +5,11 @@
 
 package journeymap.client.ui.fullscreen;
 
+import java.text.Collator;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 
 import journeymap.client.Constants;
@@ -29,15 +32,64 @@ public class StructurePanel extends JmUI
     private static final int ROW_HEIGHT = 18;
     private static final int LIST_MAX_WIDTH = 460;
 
-    private final List<StructureCatalog.Kind> kinds = StructureCatalog.all();
+    private static final int SORT_NAME = 0;
+    private static final int SORT_DIMENSION = 1;
+
+    private final List<StructureCatalog.Kind> kinds =
+            new ArrayList<StructureCatalog.Kind>(StructureCatalog.all());
     private final StructureHistoryPopup historyPopup = new StructureHistoryPopup();
+    private Button buttonSort;
     private Button buttonRadius;
     private Button buttonClose;
+    private int sortMode = SORT_NAME;
     private int scrollRow;
 
     public StructurePanel(JmUI returnDisplay)
     {
         super(Constants.getString("jm.fullscreen.structures.title"), returnDisplay);
+        applySort();
+    }
+
+    /**
+     * Reorders the displayed rows. Supported kinds stay on top when sorting by name; sorting by
+     * dimension groups the whole catalog by where it generates instead.
+     */
+    private void applySort()
+    {
+        final Collator collator = Collator.getInstance(Constants.getLocale());
+
+        Collections.sort(kinds, new Comparator<StructureCatalog.Kind>()
+        {
+            @Override
+            public int compare(StructureCatalog.Kind left, StructureCatalog.Kind right)
+            {
+                if (sortMode == SORT_NAME && left.supported != right.supported)
+                {
+                    return left.supported ? -1 : 1;
+                }
+
+                if (sortMode == SORT_DIMENSION)
+                {
+                    int byDimension = collator.compare(left.getDimension(), right.getDimension());
+                    if (byDimension != 0)
+                    {
+                        return byDimension;
+                    }
+                }
+
+                return collator.compare(left.getName(), right.getName());
+            }
+        });
+
+        scrollRow = 0;
+    }
+
+    private String sortLabel()
+    {
+        String mode = Constants.getString(sortMode == SORT_NAME
+                ? "jm.fullscreen.structures.sort.name"
+                : "jm.fullscreen.structures.sort.dimension");
+        return Constants.getString("jm.fullscreen.structures.sort", mode);
     }
 
     @Override
@@ -45,10 +97,13 @@ public class StructurePanel extends JmUI
     {
         buttonList.clear();
 
+        buttonSort = new Button(sortLabel());
+        buttonSort.setTooltip(Constants.getString("jm.fullscreen.structures.sort.tooltip"));
         buttonRadius = new Button(radiusLabel());
         buttonRadius.setTooltip(Constants.getString("jm.fullscreen.structures.radius.tooltip"));
         buttonClose = new Button(Constants.getString("jm.common.close"));
 
+        buttonList.add(buttonSort);
         buttonList.add(buttonRadius);
         buttonList.add(buttonClose);
     }
@@ -61,22 +116,25 @@ public class StructurePanel extends JmUI
     @Override
     protected void layoutButtons()
     {
-        if (buttonRadius == null || buttonClose == null)
+        if (buttonSort == null || buttonRadius == null || buttonClose == null)
         {
             return;
         }
 
+        buttonSort.displayString = sortLabel();
         buttonRadius.displayString = radiusLabel();
+        buttonSort.fitWidth(getFontRenderer());
         buttonRadius.fitWidth(getFontRenderer());
         buttonClose.fitWidth(getFontRenderer());
 
         int gap = 6;
-        int total = buttonRadius.getWidth() + gap + buttonClose.getWidth();
+        int total = buttonSort.getWidth() + buttonRadius.getWidth() + buttonClose.getWidth() + (gap * 2);
         int x = (width - total) / 2;
         int y = height - 34;
 
-        buttonRadius.setPosition(x, y);
-        buttonClose.setPosition(x + buttonRadius.getWidth() + gap, y);
+        buttonSort.setPosition(x, y);
+        buttonRadius.setPosition(x + buttonSort.getWidth() + gap, y);
+        buttonClose.setPosition(x + buttonSort.getWidth() + buttonRadius.getWidth() + (gap * 2), y);
     }
 
     // ---------------------------------------------------------------- geometry
@@ -378,6 +436,13 @@ public class StructurePanel extends JmUI
     @Override
     protected void actionPerformed(net.minecraft.client.gui.GuiButton button)
     {
+        if (button == buttonSort)
+        {
+            sortMode = sortMode == SORT_NAME ? SORT_DIMENSION : SORT_NAME;
+            applySort();
+            return;
+        }
+
         if (button == buttonRadius)
         {
             StructureSearch.cycleRadius();

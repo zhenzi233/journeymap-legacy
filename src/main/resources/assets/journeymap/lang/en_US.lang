@@ -548,3 +548,7 @@ jm.fullscreen.structures.cleared=Cleared the %s history
 jm.fullscreen.structures.limit=limit %s
 jm.fullscreen.structures.scroll_position=%s-%s / %s
 jm.fullscreen.structures.dimension=Dimension: %s
+jm.fullscreen.structures.sort=Sort: %s
+jm.fullscreen.structures.sort.name=Name
+jm.fullscreen.structures.sort.dimension=Dimension
+jm.fullscreen.structures.sort.tooltip=Switch between sorting by name and by dimension

@@ -519,3 +519,7 @@ jm.fullscreen.structures.cleared=已清空 %s 的记录
 jm.fullscreen.structures.limit=上限 %s 条
 jm.fullscreen.structures.scroll_position=%s-%s / %s
 jm.fullscreen.structures.dimension=维度：%s
+jm.fullscreen.structures.sort=排序：%s
+jm.fullscreen.structures.sort.name=名称
+jm.fullscreen.structures.sort.dimension=维度
+jm.fullscreen.structures.sort.tooltip=点击切换排序：名称 / 维度

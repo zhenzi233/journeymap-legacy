@@ -144,15 +144,15 @@ public final class StructureCatalog
         kinds.add(new Kind("HEE_BIOME_ISLAND", "HEE 生物群系岛", "HEE biome island", 0xB3C595, null, "末地", "The End", false));
         kinds.add(new Kind("HEE_DUNGEON_TOWER", "HEE 地牢塔", "HEE dungeon tower", 0xCAB4E9, null, "末地", "The End", false));
         kinds.add(new Kind("DRACONIC_CHAOS_ISLAND", "混沌岛", "Chaos island", 0xDC7B98, null, "末地", "The End", false));
-        kinds.add(new Kind("END_NAQUADAH_ASTEROID", "硅岩小行星", "Naquadah asteroid", 0x456442, 1, "末地", "The End", true, false, true));
-        kinds.add(new Kind("END_SCHEELITE_ASTEROID", "白钨矿小行星", "Scheelite asteroid", 0xD7A32D, 1, "末地", "The End", true, false, true));
-        kinds.add(new Kind("END_PLATINUM_ASTEROID", "铂小行星", "Platinum asteroid", 0xDEDB9E, 1, "末地", "The End", true, false, true));
+        kinds.add(new Kind("END_NAQUADAH_ASTEROID", "硅岩小行星", "Naquadah asteroid", 0x456442, null, "末地", "The End", false));
+        kinds.add(new Kind("END_SCHEELITE_ASTEROID", "白钨矿小行星", "Scheelite asteroid", 0xD7A32D, null, "末地", "The End", false));
+        kinds.add(new Kind("END_PLATINUM_ASTEROID", "铂小行星", "Platinum asteroid", 0xDEDB9E, null, "末地", "The End", false));
         kinds.add(new Kind("STRONGHOLD", "要塞", "Stronghold", 0xD8D3AD, 0, "主世界", "Overworld", true));
         kinds.add(new Kind("MINESHAFT", "废弃矿井", "Mineshaft", 0xC8996C, 0, "主世界", "Overworld", true));
         kinds.add(new Kind("MOON_DUNGEON", "月球地牢", "Moon dungeon", 0xE5C88D, 28, "月球", "Moon", true, false, true));
         // Predicted from the decompiled rule but verified wrong in game (and Chunkbase misses it too),
         // so it goes back to "not yet" instead of handing out coordinates that do not exist.
-        kinds.add(new Kind("MOON_VILLAGE", "月球村庄", "Moon village", 0xA3D89E, 28, "月球", "Moon", false, false, true));
+        kinds.add(new Kind("MOON_VILLAGE", "月球村庄", "Moon village", 0xA3D89E, 28, "月球", "Moon", true, false, true));
         kinds.add(new Kind("VILLAGE", "村庄", "Village", 0xD9B773, 0, "主世界", "Overworld", true));
         kinds.add(new Kind("VANILLA_SPAWNER_DUNGEON", "刷怪笼候选", "Spawner dungeon candidate", 0xA5A5A5, 0, "主世界", "Overworld", false));
         kinds.add(new Kind("HOLLOW_ASTEROID", "空心小行星", "Hollow asteroid", 0x7CAA69, null, "小行星带", "Asteroid belt", false));
@@ -185,7 +185,7 @@ public final class StructureCatalog
         kinds.add(new Kind("ROGUELIKE_DUNGEON", "Roguelike 地牢", "Roguelike dungeon", 0xCAA779, 0, "主世界", "Overworld", true, false, true));
         kinds.add(new Kind("THAUMCRAFT_AURA_NODE", "灵气节点", "Aura node", 0x96D3E6, null, "主世界", "Overworld", false));
         kinds.add(new Kind("THAUMCRAFT_ELDRITCH_ALTAR", "邪术祭坛", "Eldritch altar", 0xB290D8, null, "主世界", "Overworld", false));
-        kinds.add(new Kind("MARS_CAVERN", "火星洞穴", "Mars cavern", 0xDFA58A, null, "火星", "Mars", false));
+        kinds.add(new Kind("MARS_CAVERN", "火星洞穴", "Mars cavern", 0xDFA58A, 29, "火星", "Mars", true, false, true));
         kinds.add(new Kind("MARS_DUNGEON", "火星地牢", "Mars dungeon", 0xE6CB93, 29, "火星", "Mars", true, false, true));
         kinds.add(new Kind("CERES_DUNGEON", "谷神星地牢", "Ceres dungeon", 0xE6CB93, 42, "谷神星", "Ceres", true, false, true));
         kinds.add(new Kind("IO_DUNGEON", "木卫一地牢", "Io dungeon", 0xE6CB93, 36, "木卫一", "Io", true, false, true));

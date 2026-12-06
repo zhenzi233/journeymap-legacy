@@ -535,8 +535,8 @@ jm.fullscreen.structures.absent_note_no_generator=当前版本的 LootGames（2.
 jm.fullscreen.structures.absent_note_gc4_base=这是 Galacticraft 4 兼容用的「逻辑起点」；1.7.10 的 Galacticraft 小行星带没有基地生成器，这个世界不会放它
 jm.fullscreen.structures.absent_note_dim_whitelist=Tinkers 的生成维度白名单只有主世界（TinkersConstruct.cfg 的 SlimeIslandDimWhitelist），下界不会生成
 jm.fullscreen.search.roguelike_note=这是候选点：罗格地牢会在中心 40~100 格内随机散落，主题由群系类型加权决定。没看到入口（塔/房屋/井）就在周围找一圈
-jm.fullscreen.search.asteroid_note=小行星是悬在 y=50~99 空域里的椭球，坐标就是球心；创造模式飞过去最快，或者从下面搭上来
-jm.fullscreen.search.asteroids_unavailable=%s 需要 GalacticGreg 的小行星数据，当前不可用（看日志里的 [zhenzi]）
+jm.fullscreen.search.moon_village_note=月球村庄的井口就在区块中心附近（±6 格）；月球表面是平地，Y 只作参考
+jm.fullscreen.search.mars_cavern_note=火星洞穴是 y=25 的地下洞室（洞穴藤蔓产地），地表看不到，要往下挖
 jm.fullscreen.search.twilight_unavailable=%s 需要暮色森林群系采样，当前不可用（看日志里 "[zhenzi] Twilight Forest biome sampler"）
 jm.fullscreen.search.absent=%s 在这个世界类型下不会生成
 jm.fullscreen.structures.sampler.off=群系采样不可用

@@ -51,6 +51,128 @@ public final class StructureFinder
         return result;
     }
 
+    private static final int TEMPLE_DISTANCE = 32;
+    private static final int TEMPLE_SEPARATION = 8;
+    private static final int TEMPLE_SALT = 14357617;
+
+    /**
+     * Desert pyramid / jungle temple / witch hut, i.e. MapGenScatteredFeature. One candidate per
+     * 32 chunk cell (offset nextInt(24)), kept only when the biome at that point is one the vanilla
+     * generator accepts: desert + desert hills, jungle + jungle hills, or swampland.
+     */
+    public static List<int[]> temples(long seed, int fromX, int fromZ, int radiusChunks, String kindId)
+    {
+        List<int[]> found = new ArrayList<int[]>();
+        if (!RwgBiomeSampler.available())
+        {
+            return found;
+        }
+
+        int fromChunkX = fromX >> 4;
+        int fromChunkZ = fromZ >> 4;
+        int minChunkX = fromChunkX - radiusChunks;
+        int maxChunkX = fromChunkX + radiusChunks;
+        int minChunkZ = fromChunkZ - radiusChunks;
+        int maxChunkZ = fromChunkZ + radiusChunks;
+
+        int gridX0 = Math.floorDiv(minChunkX - TEMPLE_DISTANCE, TEMPLE_DISTANCE);
+        int gridX1 = Math.floorDiv(maxChunkX + TEMPLE_DISTANCE, TEMPLE_DISTANCE);
+        int gridZ0 = Math.floorDiv(minChunkZ - TEMPLE_DISTANCE, TEMPLE_DISTANCE);
+        int gridZ1 = Math.floorDiv(maxChunkZ + TEMPLE_DISTANCE, TEMPLE_DISTANCE);
+
+        for (int gridX = gridX0; gridX <= gridX1; gridX++)
+        {
+            for (int gridZ = gridZ0; gridZ <= gridZ1; gridZ++)
+            {
+                Random random = new Random((long) gridX * 341873128712L + (long) gridZ * 132897987541L
+                        + seed + TEMPLE_SALT);
+                int chunkX = gridX * TEMPLE_DISTANCE + random.nextInt(TEMPLE_DISTANCE - TEMPLE_SEPARATION);
+                int chunkZ = gridZ * TEMPLE_DISTANCE + random.nextInt(TEMPLE_DISTANCE - TEMPLE_SEPARATION);
+
+                if (chunkX < minChunkX || chunkX > maxChunkX || chunkZ < minChunkZ || chunkZ > maxChunkZ)
+                {
+                    continue;
+                }
+
+                net.minecraft.world.biome.BiomeGenBase biome =
+                        RwgBiomeSampler.biomeAt(chunkX * 16 + 8, chunkZ * 16 + 8);
+                if (biome != null && matchesTemple(kindId, biome.biomeName))
+                {
+                    found.add(new int[]{ chunkX * 16 + 8, chunkZ * 16 + 8 });
+                }
+            }
+        }
+
+        return sortByDistance(found, fromX, fromZ);
+    }
+
+    private static boolean matchesTemple(String kindId, String biomeName)
+    {
+        if (biomeName == null)
+        {
+            return false;
+        }
+        if ("DESERT_PYRAMID".equals(kindId))
+        {
+            return "Desert".equals(biomeName) || "Desert Hills".equals(biomeName);
+        }
+        if ("JUNGLE_TEMPLE".equals(kindId))
+        {
+            return "Jungle".equals(biomeName) || "Jungle Hills".equals(biomeName);
+        }
+        if ("WITCH_HUT".equals(kindId))
+        {
+            return "Swampland".equals(biomeName);
+        }
+        return false;
+    }
+
+    /**
+     * Nether fortresses: MapGenNetherBridge walks 16 chunk cells, seeds with {@code (cellX ^ cellZ<<4)
+     * ^ seed}, burns one value, then requires nextInt(3) == 0 and picks a chunk inside the cell.
+     */
+    public static List<int[]> netherFortresses(long seed, int fromX, int fromZ, int radiusChunks)
+    {
+        List<int[]> found = new ArrayList<int[]>();
+
+        int fromChunkX = fromX >> 4;
+        int fromChunkZ = fromZ >> 4;
+        int minChunkX = fromChunkX - radiusChunks;
+        int maxChunkX = fromChunkX + radiusChunks;
+        int minChunkZ = fromChunkZ - radiusChunks;
+        int maxChunkZ = fromChunkZ + radiusChunks;
+
+        int cellX0 = minChunkX >> 4;
+        int cellX1 = maxChunkX >> 4;
+        int cellZ0 = minChunkZ >> 4;
+        int cellZ1 = maxChunkZ >> 4;
+
+        for (int cellX = cellX0; cellX <= cellX1; cellX++)
+        {
+            for (int cellZ = cellZ0; cellZ <= cellZ1; cellZ++)
+            {
+                Random random = new Random((long) (cellX ^ (cellZ << 4)) ^ seed);
+                random.nextInt();
+                if (random.nextInt(3) != 0)
+                {
+                    continue;
+                }
+
+                int chunkX = (cellX << 4) + 4 + random.nextInt(8);
+                int chunkZ = (cellZ << 4) + 4 + random.nextInt(8);
+
+                if (chunkX < minChunkX || chunkX > maxChunkX || chunkZ < minChunkZ || chunkZ > maxChunkZ)
+                {
+                    continue;
+                }
+
+                found.add(new int[]{ chunkX * 16 + 8, chunkZ * 16 + 8 });
+            }
+        }
+
+        return sortByDistance(found, fromX, fromZ);
+    }
+
     /**
      * The same three rings, but with the vanilla biome snapping applied (MapGenStronghold asks
      * findBiomePosition for a warm biome within 112 blocks and moves the ring point there). Exact

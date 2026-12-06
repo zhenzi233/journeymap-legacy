@@ -151,6 +151,43 @@ public final class StructureSearch
             return;
         }
 
+        if ("NETHER_FORTRESS".equals(kind.id))
+        {
+            List<int[]> fortresses = StructureFinder.netherFortresses(seed, fromX, fromZ, radiusChunks());
+            for (int[] fortress : fortresses)
+            {
+                if (!isKnown(seed, dimension, kind.id, fortress[0], fortress[1]))
+                {
+                    report(mc, kind, seed, fortress[0], fortress[1]);
+                    return;
+                }
+            }
+            reportExhausted(mc, kind, seed, dimension);
+            return;
+        }
+
+        if ("DESERT_PYRAMID".equals(kind.id) || "JUNGLE_TEMPLE".equals(kind.id)
+                || "WITCH_HUT".equals(kind.id))
+        {
+            if (!RwgBiomeSampler.available())
+            {
+                chat(mc, Constants.getString("jm.fullscreen.search.biome_unavailable", kind.getName()));
+                return;
+            }
+
+            List<int[]> temples = StructureFinder.temples(seed, fromX, fromZ, radiusChunks(), kind.id);
+            for (int[] temple : temples)
+            {
+                if (!isKnown(seed, dimension, kind.id, temple[0], temple[1]))
+                {
+                    report(mc, kind, seed, temple[0], temple[1]);
+                    return;
+                }
+            }
+            reportExhausted(mc, kind, seed, dimension);
+            return;
+        }
+
         if ("MINESHAFT".equals(kind.id))
         {
             List<int[]> shafts = StructureFinder.mineshafts(seed, fromX, fromZ, radiusChunks());

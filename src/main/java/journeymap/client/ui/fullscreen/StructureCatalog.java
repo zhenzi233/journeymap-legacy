@@ -106,13 +106,16 @@ public final class StructureCatalog
         kinds.add(new Kind("MINESHAFT", "废弃矿井", "Mineshaft", 0xC8996C, 0, "主世界", "Overworld", true));
         kinds.add(new Kind("MOON_DUNGEON", "月球地牢", "Moon dungeon", 0xE5C88D, null, "月球", "Moon", false));
         kinds.add(new Kind("MOON_VILLAGE", "月球村庄", "Moon village", 0xA3D89E, null, "月球", "Moon", false));
-        kinds.add(new Kind("VILLAGE", "村庄候选", "Village candidate", 0xD9B773, 0, "主世界", "Overworld", true));
+        kinds.add(new Kind("VILLAGE", "村庄", "Village", 0xD9B773, 0, "主世界", "Overworld", true));
         kinds.add(new Kind("VANILLA_SPAWNER_DUNGEON", "刷怪笼候选", "Spawner dungeon candidate", 0xA5A5A5, 0, "主世界", "Overworld", false));
         kinds.add(new Kind("HOLLOW_ASTEROID", "空心小行星", "Hollow asteroid", 0x7CAA69, null, "小行星带", "Asteroid belt", false));
         kinds.add(new Kind("ASTEROID_BASE_HUMAN", "人类基地（兼容候选）", "Human base (logical start)", 0x8EAAA9, null, "小行星带", "Asteroid belt", false));
         kinds.add(new Kind("ASTEROID_BASE_MECHANICAL", "机械基地（兼容候选）", "Mechanical base (logical start)", 0xBBBBBB, null, "小行星带", "Asteroid belt", false));
         kinds.add(new Kind("ASTEROID_BASE_BIRD", "鸟类基地（兼容候选）", "Bird base (logical start)", 0xA3A08C, null, "小行星带", "Asteroid belt", false));
-        kinds.add(new Kind("NETHER_FORTRESS", "下界要塞", "Nether fortress", 0xA76D65, -1, "下界", "Nether", false));
+        kinds.add(new Kind("NETHER_FORTRESS", "下界要塞", "Nether fortress", 0xA76D65, -1, "下界", "Nether", true));
+        kinds.add(new Kind("DESERT_PYRAMID", "沙漠神殿", "Desert pyramid", 0xE2C173, 0, "主世界", "Overworld", true));
+        kinds.add(new Kind("JUNGLE_TEMPLE", "丛林神庙", "Jungle temple", 0x63A55F, 0, "主世界", "Overworld", true));
+        kinds.add(new Kind("WITCH_HUT", "女巫小屋", "Witch hut", 0x7C5C93, 0, "主世界", "Overworld", true));
         kinds.add(new Kind("LOOTGAMES_DUNGEON", "LootGames 地牢", "LootGames dungeon", 0xC69BDB, null, "主世界", "Overworld", false));
         kinds.add(new Kind("LOOTGAMES_DUNGEON_NORMAL", "LootGames 普通地牢", "LootGames normal dungeon", 0xC69BDB, null, "主世界", "Overworld", false));
         kinds.add(new Kind("RWG2_LAVA_CAVE_GAME", "LootGames 熔岩洞室", "LootGames lava cave", 0xE67532, null, "主世界", "Overworld", false));

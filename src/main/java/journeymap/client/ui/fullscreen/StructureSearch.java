@@ -411,6 +411,13 @@ public final class StructureSearch
         StructureHistory.add(seed, dimension, kind.id, blockX, y, blockZ);
         lastResult = new int[]{ blockX, blockZ };
 
+        // A search that had to wait for /seed reports after the panel closed; if the player is back
+        // on the full map, centre it here as well (the panel covers the synchronous path).
+        if (Minecraft.getMinecraft().currentScreen instanceof Fullscreen)
+        {
+            ((Fullscreen) Minecraft.getMinecraft().currentScreen).centerOn(blockX, blockZ);
+        }
+
         chat(mc, Constants.getString("jm.fullscreen.search.result", kind.getName(), blockX, blockZ, distance));
 
         if ("NETHER_FORTRESS".equals(kind.id))

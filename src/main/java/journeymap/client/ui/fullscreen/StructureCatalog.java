@@ -144,9 +144,9 @@ public final class StructureCatalog
         kinds.add(new Kind("HEE_BIOME_ISLAND", "HEE 生物群系岛", "HEE biome island", 0xB3C595, null, "末地", "The End", false));
         kinds.add(new Kind("HEE_DUNGEON_TOWER", "HEE 地牢塔", "HEE dungeon tower", 0xCAB4E9, null, "末地", "The End", false));
         kinds.add(new Kind("DRACONIC_CHAOS_ISLAND", "混沌岛", "Chaos island", 0xDC7B98, null, "末地", "The End", false));
-        kinds.add(new Kind("END_NAQUADAH_ASTEROID", "硅岩小行星", "Naquadah asteroid", 0x456442, null, "末地", "The End", false));
-        kinds.add(new Kind("END_SCHEELITE_ASTEROID", "白钨矿小行星", "Scheelite asteroid", 0xD7A32D, null, "末地", "The End", false));
-        kinds.add(new Kind("END_PLATINUM_ASTEROID", "铂小行星", "Platinum asteroid", 0xDEDB9E, null, "末地", "The End", false));
+        kinds.add(new Kind("END_NAQUADAH_ASTEROID", "硅岩小行星", "Naquadah asteroid", 0x456442, 1, "末地", "The End", true, false, true));
+        kinds.add(new Kind("END_SCHEELITE_ASTEROID", "白钨矿小行星", "Scheelite asteroid", 0xD7A32D, 1, "末地", "The End", true, false, true));
+        kinds.add(new Kind("END_PLATINUM_ASTEROID", "铂小行星", "Platinum asteroid", 0xDEDB9E, 1, "末地", "The End", true, false, true));
         kinds.add(new Kind("STRONGHOLD", "要塞", "Stronghold", 0xD8D3AD, 0, "主世界", "Overworld", true));
         kinds.add(new Kind("MINESHAFT", "废弃矿井", "Mineshaft", 0xC8996C, 0, "主世界", "Overworld", true));
         kinds.add(new Kind("MOON_DUNGEON", "月球地牢", "Moon dungeon", 0xE5C88D, 28, "月球", "Moon", true, false, true));

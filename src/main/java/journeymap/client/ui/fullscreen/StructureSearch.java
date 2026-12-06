@@ -375,6 +375,18 @@ public final class StructureSearch
                 sites.add(new int[]{ position[0], position[1], 64 });
             }
         }
+        else if (kind.id.startsWith("END_"))
+        {
+            // GalacticGreg ore asteroids: the position is plain arithmetic on the seed, the ore table
+            // comes from the GT registry through reflection (see EndAsteroidFinder).
+            List<int[]> asteroids = EndAsteroidFinder.find(seed, kind.id, fromX, fromZ, radiusChunks());
+            if (asteroids == null)
+            {
+                chat(mc, Constants.getString("jm.fullscreen.search.asteroids_unavailable", kind.getName()));
+                return;
+            }
+            sites = asteroids;
+        }
         else if (kind.id.startsWith("ROGUELIKE_DUNGEON"))
         {
             List<int[]> found = RoguelikeFinder.find(seed, kind.id, fromX, fromZ, radiusChunks());
@@ -449,6 +461,11 @@ public final class StructureSearch
         if (kind.id.startsWith("ROGUELIKE_DUNGEON"))
         {
             chat(mc, Constants.getString("jm.fullscreen.search.roguelike_note"));
+        }
+
+        if (kind.id.startsWith("END_"))
+        {
+            chat(mc, Constants.getString("jm.fullscreen.search.asteroid_note"));
         }
     }
 

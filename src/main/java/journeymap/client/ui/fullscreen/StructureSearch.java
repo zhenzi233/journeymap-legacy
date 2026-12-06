@@ -151,6 +151,32 @@ public final class StructureSearch
             return;
         }
 
+        if ("OCEAN_MONUMENT".equals(kind.id))
+        {
+            if (!RwgBiomeSampler.available())
+            {
+                chat(mc, Constants.getString("jm.fullscreen.search.biome_unavailable", kind.getName()));
+                return;
+            }
+            if (!StructureFinder.hasDeepOceanBiome())
+            {
+                chat(mc, Constants.getString("jm.fullscreen.search.no_deep_ocean", kind.getName()));
+                return;
+            }
+
+            List<int[]> monuments = StructureFinder.oceanMonuments(seed, fromX, fromZ, radiusChunks(), 32);
+            for (int[] monument : monuments)
+            {
+                if (!isKnown(seed, dimension, kind.id, monument[0], monument[1]))
+                {
+                    report(mc, kind, seed, monument[0], monument[1]);
+                    return;
+                }
+            }
+            reportExhausted(mc, kind, seed, dimension);
+            return;
+        }
+
         if ("NETHER_FORTRESS".equals(kind.id))
         {
             List<int[]> fortresses = StructureFinder.netherFortresses(seed, fromX, fromZ, radiusChunks());

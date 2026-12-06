@@ -120,7 +120,7 @@ public final class StructureCatalog
         kinds.add(new Kind("LOOTGAMES_DUNGEON_NORMAL", "LootGames 普通地牢", "LootGames normal dungeon", 0xC69BDB, null, "主世界", "Overworld", false));
         kinds.add(new Kind("RWG2_LAVA_CAVE_GAME", "LootGames 熔岩洞室", "LootGames lava cave", 0xE67532, null, "主世界", "Overworld", false));
         kinds.add(new Kind("RWG2_RIVER_CHAMBER_GAME", "LootGames 河道洞室", "LootGames river chamber", 0x46BBD0, null, "主世界", "Overworld", false));
-        kinds.add(new Kind("OCEAN_MONUMENT", "海底神殿", "Ocean monument", 0x79C4C0, 0, "主世界", "Overworld", false));
+        kinds.add(new Kind("OCEAN_MONUMENT", "海底神殿", "Ocean monument", 0x79C4C0, 0, "主世界", "Overworld", true));
         kinds.add(new Kind("RWG2_NETHER_PORTAL", "天然下界传送门", "Natural Nether portal", 0xBC83D4, null, "主世界", "Overworld", false));
         kinds.add(new Kind("RWG2_UNLIT_TWILIGHT_PORTAL", "未激活暮色传送池", "Unlit Twilight portal pool", 0xF1D055, null, "主世界", "Overworld", false));
         kinds.add(new Kind("RWG2_TWILIGHT_PORTAL", "天然暮色传送门", "Natural Twilight portal", 0x7ACB9E, null, "主世界", "Overworld", false));

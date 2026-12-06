@@ -542,6 +542,7 @@ jm.fullscreen.structures.locked=no perm
 jm.fullscreen.structures.more=and %s more
 jm.fullscreen.search.exhausted=No new %s left (all %s already found)
 jm.fullscreen.search.biome_unavailable=%s needs RWG2 biome sampling, which is unavailable right now
+jm.fullscreen.search.no_deep_ocean=No deep ocean biome exists here, so %s never generates
 jm.fullscreen.search.no_permission=No permission to teleport (/tp needs OP or cheats)
 jm.fullscreen.structures.clear=Clear
 jm.fullscreen.structures.clear.confirm=Clear?

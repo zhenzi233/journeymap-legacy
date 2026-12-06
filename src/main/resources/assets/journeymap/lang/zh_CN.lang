@@ -513,6 +513,7 @@ jm.fullscreen.structures.locked=需权限
 jm.fullscreen.structures.more=还有 %s 条
 jm.fullscreen.search.exhausted=%s 已经全部找到（共 %s 个）
 jm.fullscreen.search.biome_unavailable=%s 需要 RWG2 群系采样，当前不可用
+jm.fullscreen.search.no_deep_ocean=这个世界的群系表里没有深海，%s 不会生成
 jm.fullscreen.search.no_permission=没有传送权限（/tp 需要 OP 或开启作弊）
 jm.fullscreen.structures.clear=清空
 jm.fullscreen.structures.clear.confirm=确认清空？

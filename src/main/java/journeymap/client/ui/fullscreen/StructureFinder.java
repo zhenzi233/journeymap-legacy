@@ -128,6 +128,107 @@ public final class StructureFinder
     }
 
     /**
+     * VillageNames ports the 1.8 ocean monument. Its spawn test needs every sampled point around
+     * the cell centre (radius 16 blocks) to be named "Deep Ocean"; the RWG2 world type ships its own
+     * ocean biomes ("Cold Ocean", "Temperate Ocean", ...) and may never provide that name, in which
+     * case monuments simply never generate. {@link #hasDeepOceanBiome()} reports that up front so
+     * the panel can explain the empty result instead of looking broken.
+     */
+    public static List<int[]> oceanMonuments(long seed, int fromX, int fromZ, int radiusChunks, int spacing)
+    {
+        List<int[]> found = new ArrayList<int[]>();
+        if (!RwgBiomeSampler.available() || !hasDeepOceanBiome())
+        {
+            return found;
+        }
+
+        int separation = Math.max(1, spacing / 6);
+        int offset = spacing - separation;
+
+        int fromChunkX = fromX >> 4;
+        int fromChunkZ = fromZ >> 4;
+        int minChunkX = fromChunkX - radiusChunks;
+        int maxChunkX = fromChunkX + radiusChunks;
+        int minChunkZ = fromChunkZ - radiusChunks;
+        int maxChunkZ = fromChunkZ + radiusChunks;
+
+        int gridX0 = Math.floorDiv(minChunkX - spacing, spacing);
+        int gridX1 = Math.floorDiv(maxChunkX + spacing, spacing);
+        int gridZ0 = Math.floorDiv(minChunkZ - spacing, spacing);
+        int gridZ1 = Math.floorDiv(maxChunkZ + spacing, spacing);
+
+        for (int gridX = gridX0; gridX <= gridX1; gridX++)
+        {
+            for (int gridZ = gridZ0; gridZ <= gridZ1; gridZ++)
+            {
+                Random random = new Random((long) gridX * 341873128712L + (long) gridZ * 132897987541L
+                        + seed + 10387313);
+                int chunkX = gridX * spacing + ((random.nextInt(offset) + random.nextInt(offset)) / 2);
+                int chunkZ = gridZ * spacing + ((random.nextInt(offset) + random.nextInt(offset)) / 2);
+
+                if (chunkX < minChunkX || chunkX > maxChunkX || chunkZ < minChunkZ || chunkZ > maxChunkZ)
+                {
+                    continue;
+                }
+
+                int blockX = chunkX * 16 + 8;
+                int blockZ = chunkZ * 16 + 8;
+                if (isSurroundedByDeepOcean(blockX, blockZ, 8))
+                {
+                    found.add(new int[]{ blockX, blockZ });
+                }
+            }
+        }
+
+        return sortByDistance(found, fromX, fromZ);
+    }
+
+    /**
+     * True when the biome registry has anything whose name looks like a deep ocean.
+     */
+    public static boolean hasDeepOceanBiome()
+    {
+        net.minecraft.world.biome.BiomeGenBase[] all = net.minecraft.world.biome.BiomeGenBase.getBiomeGenArray();
+        if (all == null)
+        {
+            return false;
+        }
+        for (net.minecraft.world.biome.BiomeGenBase biome : all)
+        {
+            if (biome != null && biome.biomeName != null)
+            {
+                String name = biome.biomeName.toLowerCase();
+                if (name.indexOf("deep ocean") >= 0 || name.indexOf("deepocean") >= 0)
+                {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private static boolean isSurroundedByDeepOcean(int blockX, int blockZ, int radius)
+    {
+        for (int dx = -radius; dx <= radius; dx += radius)
+        {
+            for (int dz = -radius; dz <= radius; dz += radius)
+            {
+                net.minecraft.world.biome.BiomeGenBase biome = RwgBiomeSampler.biomeAt(blockX + dx, blockZ + dz);
+                if (biome == null || biome.biomeName == null)
+                {
+                    return false;
+                }
+                String name = biome.biomeName.toLowerCase();
+                if (name.indexOf("deep ocean") < 0 && name.indexOf("deepocean") < 0)
+                {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
+    /**
      * Nether fortresses: MapGenNetherBridge walks 16 chunk cells, seeds with {@code (cellX ^ cellZ<<4)
      * ^ seed}, burns one value, then requires nextInt(3) == 0 and picks a chunk inside the cell.
      */

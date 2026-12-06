@@ -531,6 +531,7 @@ jm.fullscreen.structures.button=Structure search
 jm.fullscreen.structures.button.tooltip=Predict structure positions with the Chunkbase rules
 jm.fullscreen.structures.radius=Radius: %s chunks
 jm.fullscreen.structures.radius.tooltip=Applies to radius based searches (mineshafts, dungeons, ...)
+jm.fullscreen.structures.radius.custom=Scan radius in chunks: %s to %s. Type a number and press Enter; bigger is slower
 jm.fullscreen.structures.supported=Ready
 jm.fullscreen.structures.unsupported=Not yet
 jm.fullscreen.structures.unsupported_hint=%s is not wired up yet

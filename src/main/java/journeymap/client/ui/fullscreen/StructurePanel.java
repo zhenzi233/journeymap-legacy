@@ -41,6 +41,9 @@ public class StructurePanel extends JmUI
     private Button buttonSort;
     private Button buttonRadius;
     private Button buttonClose;
+    /** Custom chunk radius; the button next to it only cycles the presets. */
+    private String radiusText = String.valueOf(StructureSearch.radiusChunks());
+    private boolean radiusFocused;
     private int sortMode = SORT_NAME;
     private int scrollRow;
 
@@ -106,6 +109,55 @@ public class StructurePanel extends JmUI
         buttonList.add(buttonSort);
         buttonList.add(buttonRadius);
         buttonList.add(buttonClose);
+
+        radiusText = String.valueOf(StructureSearch.radiusChunks());
+        radiusFocused = false;
+    }
+
+    private static final int FIELD_WIDTH = 42;
+    private static final int FIELD_HEIGHT = 18;
+    private int fieldX;
+    private int fieldY;
+
+    /**
+     * Reads the field back into {@link StructureSearch}; a value that cannot be parsed or is out of
+     * range is replaced by whatever the search actually applied, so the field never lies.
+     */
+    private void commitRadius()
+    {
+        int requested = StructureSearch.radiusChunks();
+        try
+        {
+            requested = Integer.parseInt(radiusText.trim());
+        }
+        catch (NumberFormatException ignored)
+        {
+            // keep the current radius
+        }
+
+        radiusText = String.valueOf(StructureSearch.setRadiusChunks(requested));
+    }
+
+    private boolean overRadiusField(int mouseX, int mouseY)
+    {
+        return mouseX >= fieldX && mouseX < fieldX + FIELD_WIDTH
+                && mouseY >= fieldY && mouseY < fieldY + FIELD_HEIGHT;
+    }
+
+    /** Draws the little numeric editor; a plain box keeps it in step with the panel's own look. */
+    private void drawRadiusField()
+    {
+        DrawUtil.drawRectangle(fieldX, fieldY, FIELD_WIDTH, FIELD_HEIGHT, 0x000000, radiusFocused ? 200 : 140);
+        DrawUtil.drawRectangle(fieldX, fieldY, FIELD_WIDTH, 1, radiusFocused ? 0xFFFFFF : 0x808080, 200);
+        DrawUtil.drawRectangle(fieldX, fieldY + FIELD_HEIGHT - 1, FIELD_WIDTH, 1, radiusFocused ? 0xFFFFFF : 0x555555, 200);
+
+        int color = radiusFocused ? 0xFFFF80 : 0xE0E0E0;
+        getFontRenderer().drawStringWithShadow(radiusText, fieldX + 4, fieldY + 5, color);
+        if (radiusFocused && (System.currentTimeMillis() / 500L) % 2L == 0L)
+        {
+            int caretX = fieldX + 4 + getFontRenderer().getStringWidth(radiusText);
+            DrawUtil.drawRectangle(caretX, fieldY + 4, 1, FIELD_HEIGHT - 8, 0xFFFFFF, 220);
+        }
     }
 
     private String radiusLabel()
@@ -128,13 +180,17 @@ public class StructurePanel extends JmUI
         buttonClose.fitWidth(getFontRenderer());
 
         int gap = 6;
-        int total = buttonSort.getWidth() + buttonRadius.getWidth() + buttonClose.getWidth() + (gap * 2);
+        int total = buttonSort.getWidth() + buttonRadius.getWidth() + FIELD_WIDTH + buttonClose.getWidth() + (gap * 3);
         int x = (width - total) / 2;
         int y = height - 34;
 
         buttonSort.setPosition(x, y);
         buttonRadius.setPosition(x + buttonSort.getWidth() + gap, y);
-        buttonClose.setPosition(x + buttonSort.getWidth() + buttonRadius.getWidth() + (gap * 2), y);
+
+        fieldX = x + buttonSort.getWidth() + gap + buttonRadius.getWidth() + gap;
+        fieldY = y + 1;
+
+        buttonClose.setPosition(fieldX + FIELD_WIDTH + gap, y);
     }
 
     // ---------------------------------------------------------------- geometry
@@ -197,8 +253,17 @@ public class StructurePanel extends JmUI
         }
 
         super.drawScreen(mouseX, mouseY, partial);
+        drawRadiusField();
         drawList(mouseX, mouseY);
         historyPopup.draw(mouseX, mouseY);
+
+        if (!historyPopup.isOpen() && overRadiusField(mouseX, mouseY))
+        {
+            List<String> lines = new ArrayList<String>();
+            lines.add(Constants.getString("jm.fullscreen.structures.radius.custom",
+                    StructureSearch.MIN_RADIUS, StructureSearch.MAX_RADIUS));
+            drawHoveringText(lines, mouseX, mouseY, getFontRenderer());
+        }
 
         if (!historyPopup.isOpen())
         {
@@ -412,6 +477,19 @@ public class StructurePanel extends JmUI
             return;
         }
 
+        if (mouseButton == 0 && overRadiusField(mouseX, mouseY))
+        {
+            radiusFocused = true;
+            radiusText = String.valueOf(StructureSearch.radiusChunks());
+            return;
+        }
+
+        if (radiusFocused)
+        {
+            commitRadius();
+            radiusFocused = false;
+        }
+
         int chip = mouseButton == 0 ? chipAt(mouseX, mouseY) : -1;
         if (chip >= 0)
         {
@@ -445,6 +523,33 @@ public class StructurePanel extends JmUI
         {
             return;
         }
+
+        if (radiusFocused)
+        {
+            // Esc / Enter commit and leave the field; only digits and backspace get in.
+            if (keyCode == 1 || keyCode == 28)
+            {
+                commitRadius();
+                radiusFocused = false;
+                return;
+            }
+
+            if (keyCode == 14)
+            {
+                if (radiusText.length() > 0)
+                {
+                    radiusText = radiusText.substring(0, radiusText.length() - 1);
+                }
+                return;
+            }
+
+            if (character >= '0' && character <= '9' && radiusText.length() < 4)
+            {
+                radiusText = radiusText + character;
+            }
+            return;
+        }
+
         super.keyTyped(character, keyCode);
     }
 
@@ -461,6 +566,8 @@ public class StructurePanel extends JmUI
         if (button == buttonRadius)
         {
             StructureSearch.cycleRadius();
+            radiusText = String.valueOf(StructureSearch.radiusChunks());
+            radiusFocused = false;
             return;
         }
 

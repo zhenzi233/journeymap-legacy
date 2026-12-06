@@ -502,6 +502,7 @@ jm.fullscreen.structures.button=结构搜索
 jm.fullscreen.structures.button.tooltip=按 Chunkbase 规则预测结构位置
 jm.fullscreen.structures.radius=搜寻半径：%s 区块
 jm.fullscreen.structures.radius.tooltip=只影响按半径搜索的结构（矿井、地牢等）
+jm.fullscreen.structures.radius.custom=扫描半径（区块）：%s ~ %s，输入数字后按回车生效。半径越大越慢
 jm.fullscreen.structures.supported=可用
 jm.fullscreen.structures.unsupported=未支持
 jm.fullscreen.structures.unsupported_hint=%s 尚未接入，算法待移植

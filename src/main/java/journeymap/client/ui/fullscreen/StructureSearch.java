@@ -26,8 +26,10 @@ import net.minecraft.world.chunk.Chunk;
 public final class StructureSearch
 {
     public static final int[] RADII = new int[]{ 64, 128, 200, 320, 512 };
+    public static final int MIN_RADIUS = 16;
+    public static final int MAX_RADIUS = 1024;
 
-    private static int radiusIndex = 2;
+    private static int radius = 200;
 
     private StructureSearch()
     {
@@ -35,12 +37,32 @@ public final class StructureSearch
 
     public static int radiusChunks()
     {
-        return RADII[radiusIndex];
+        return radius;
     }
 
+    /** Walks the preset list; a custom value simply resumes from the next preset. */
     public static void cycleRadius()
     {
-        radiusIndex = (radiusIndex + 1) % RADII.length;
+        for (int i = 0; i < RADII.length; i++)
+        {
+            if (RADII[i] > radius)
+            {
+                radius = RADII[i];
+                return;
+            }
+        }
+        radius = RADII[0];
+    }
+
+    /**
+     * Sets the chunk radius, clamped to {@link #MIN_RADIUS}..{@link #MAX_RADIUS}.
+     *
+     * @return the value that was actually applied
+     */
+    public static int setRadiusChunks(int chunks)
+    {
+        radius = Math.max(MIN_RADIUS, Math.min(MAX_RADIUS, chunks));
+        return radius;
     }
 
     /**

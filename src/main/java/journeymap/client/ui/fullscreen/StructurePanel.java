@@ -270,6 +270,9 @@ public class StructurePanel extends JmUI
 
         String count = Constants.getString("jm.fullscreen.structures.count",
                 StructureCatalog.supportedCount(), kinds.size());
+        count = count + "  " + Constants.getString(RwgBiomeSampler.available()
+                ? "jm.fullscreen.structures.sampler.on"
+                : "jm.fullscreen.structures.sampler.off");
         int countWidth = fontRendererObj.getStringWidth(count);
         fontRendererObj.drawStringWithShadow(count, left + width - countWidth, top - 12, 0xB0B0B0);
 

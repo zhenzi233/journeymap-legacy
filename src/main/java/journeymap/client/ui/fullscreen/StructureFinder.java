@@ -52,6 +52,45 @@ public final class StructureFinder
     }
 
     /**
+     * The same three rings, but with the vanilla biome snapping applied (MapGenStronghold asks
+     * findBiomePosition for a warm biome within 112 blocks and moves the ring point there). Exact
+     * only when RWG2 sampling is available; otherwise the caller falls back to strongholds().
+     */
+    public static List<int[]> strongholdsExact(long seed)
+    {
+        Random random = new Random(seed);
+        double angle = random.nextDouble() * Math.PI * 2.0D;
+        int spread = 1;
+        int step = 3;
+        List<net.minecraft.world.biome.BiomeGenBase> allowed = RwgBiomeSampler.warmBiomes();
+        List<int[]> result = new ArrayList<int[]>(3);
+
+        for (int i = 0; i < 3; i++)
+        {
+            double distance = (1.25D * spread + random.nextDouble()) * 32.0D * spread;
+            int chunkX = (int) Math.round(Math.cos(angle) * distance);
+            int chunkZ = (int) Math.round(Math.sin(angle) * distance);
+
+            int[] snapped = RwgBiomeSampler.findBiomePosition(chunkX * 16 + 8, chunkZ * 16 + 8, 112, allowed, random);
+            if (snapped != null)
+            {
+                chunkX = snapped[0] >> 4;
+                chunkZ = snapped[1] >> 4;
+            }
+            result.add(new int[]{ chunkX * 16 + 8, chunkZ * 16 + 8 });
+
+            angle += (Math.PI * 2.0D) / step;
+            if (i == step)
+            {
+                spread += 2 + random.nextInt(5);
+                step += 1 + random.nextInt(2);
+            }
+        }
+
+        return result;
+    }
+
+    /**
      * Every mineshaft within the radius, nearest first. Used to walk past the shafts that were
      * already reported.
      */

@@ -114,12 +114,36 @@ public final class StructureSearch
 
         if ("STRONGHOLD".equals(kind.id))
         {
-            List<int[]> candidates = StructureFinder.sortByDistance(StructureFinder.strongholds(seed), fromX, fromZ);
+            List<int[]> rings = RwgBiomeSampler.available()
+                    ? StructureFinder.strongholdsExact(seed)
+                    : StructureFinder.strongholds(seed);
+            List<int[]> candidates = StructureFinder.sortByDistance(rings, fromX, fromZ);
             for (int[] candidate : candidates)
             {
                 if (!isKnown(seed, dimension, kind.id, candidate[0], candidate[1]))
                 {
                     report(mc, kind, seed, candidate[0], candidate[1]);
+                    return;
+                }
+            }
+            reportExhausted(mc, kind, seed, dimension);
+            return;
+        }
+
+        if ("VILLAGE".equals(kind.id))
+        {
+            if (!RwgBiomeSampler.available())
+            {
+                chat(mc, Constants.getString("jm.fullscreen.search.biome_unavailable", kind.getName()));
+                return;
+            }
+
+            List<int[]> villages = VillageFinder.villages(seed, fromX, fromZ, radiusChunks());
+            for (int[] village : villages)
+            {
+                if (!isKnown(seed, dimension, kind.id, village[0], village[1]))
+                {
+                    report(mc, kind, seed, village[0], village[1]);
                     return;
                 }
             }

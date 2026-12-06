@@ -106,7 +106,7 @@ public final class StructureCatalog
         kinds.add(new Kind("MINESHAFT", "废弃矿井", "Mineshaft", 0xC8996C, 0, "主世界", "Overworld", true));
         kinds.add(new Kind("MOON_DUNGEON", "月球地牢", "Moon dungeon", 0xE5C88D, null, "月球", "Moon", false));
         kinds.add(new Kind("MOON_VILLAGE", "月球村庄", "Moon village", 0xA3D89E, null, "月球", "Moon", false));
-        kinds.add(new Kind("VILLAGE", "村庄候选", "Village candidate", 0xD9B773, 0, "主世界", "Overworld", false));
+        kinds.add(new Kind("VILLAGE", "村庄候选", "Village candidate", 0xD9B773, 0, "主世界", "Overworld", true));
         kinds.add(new Kind("VANILLA_SPAWNER_DUNGEON", "刷怪笼候选", "Spawner dungeon candidate", 0xA5A5A5, 0, "主世界", "Overworld", false));
         kinds.add(new Kind("HOLLOW_ASTEROID", "空心小行星", "Hollow asteroid", 0x7CAA69, null, "小行星带", "Asteroid belt", false));
         kinds.add(new Kind("ASTEROID_BASE_HUMAN", "人类基地（兼容候选）", "Human base (logical start)", 0x8EAAA9, null, "小行星带", "Asteroid belt", false));
